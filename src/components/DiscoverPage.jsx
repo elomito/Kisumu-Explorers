@@ -1,9 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import {
-  MapPin,
-  Clock,
-  Users,
-  Star,
   ArrowRight,
   Check,
   Shield,
@@ -192,24 +188,8 @@ function TrailCard({ trail, highlighted, onReserve }) {
         {/* gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
-        {/* tag badge */}
-        {trail.tag && (
-          <span className="absolute top-3 left-3 rounded-full bg-[#332d1b]/90 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-            {trail.tag}
-          </span>
-        )}
-
-        {/* rating */}
-        <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-[#332d1b]">
-          <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-          {trail.rating}
-        </span>
-
         {/* title over image */}
         <div className="absolute bottom-0 left-0 right-0 p-4">
-          <p className="text-[11px] font-medium uppercase tracking-widest text-white/70 mb-0.5">
-            {trail.subtitle}
-          </p>
           <h2 className="text-xl font-extrabold text-white leading-tight drop-shadow-sm">
             {trail.title}
           </h2>
@@ -228,26 +208,8 @@ function TrailCard({ trail, highlighted, onReserve }) {
 
       {/* ── Body ── */}
       <div className="flex flex-col flex-1 p-4 gap-3">
-        {/* meta row */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#9e9685]">
-          <span className="flex items-center gap-1 text-[#635e4e]">
-            <MapPin className="w-3 h-3" /> {trail.location}
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3" /> {trail.duration}
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="w-3 h-3" /> {trail.groupSize}
-          </span>
-        </div>
-
-        {/* description */}
-        <p className="text-xs text-[#635e4e] leading-relaxed line-clamp-2 flex-1">
-          {trail.description}
-        </p>
-
         {/* highlights */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap content-start gap-1.5 flex-1">
           {trail.highlights.map((h, i) => (
             <span
               key={i}
@@ -458,11 +420,6 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
           <span className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-[#635e4e]" />
             Experienced local guides on every trip
-          </span>
-          <span className="hidden sm:block w-px h-4 bg-[#d6ccb9]" />
-          <span className="flex items-center gap-2">
-            <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-            Rated 4.9 / 5 by our explorers
           </span>
           <span className="hidden sm:block w-px h-4 bg-[#d6ccb9]" />
           <span className="flex items-center gap-2">
