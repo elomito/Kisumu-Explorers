@@ -298,31 +298,31 @@ export default function AboutPage({ onOpenExplore }) {
 
         {/* 3 Photos Grid */}
         <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 lg:gap-8 mt-12 items-center">
-          {/* Photo 1: Left */}
+          {/* Photo 1: boat riding*/}
           <div className="rounded-2xl border-[3px] border-white shadow-md overflow-hidden aspect-[3/4] bg-[#e2dcd0] group">
             <img
-              src="/images/about-gallery-1.png"
-              alt="Rocky hill outcrop against blue sky"
+              src="/images/boat.jpg"
+              alt="A man on a boat"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-bottom scale-[1.22] group-hover:scale-[1.28] transition-transform duration-300"
             />
           </div>
 
-          {/* Photo 2: Center Kit Mikayi */}
+          {/* Photo 2: zip lining */}
           <div className="rounded-2xl border-[3px] border-white shadow-xl overflow-hidden aspect-[3/4] bg-[#e2dcd0] sm:-translate-y-2 sm:scale-[1.04] group">
             <img
-              src="/images/about-gallery-2.png"
-              alt="Group in front of Kit Mikayi monument"
+              src="/images/zip-lining.jpg"
+              alt="A girl on the zip lign"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-bottom scale-[1.22] group-hover:scale-[1.28] transition-transform duration-300"
             />
           </div>
 
-          {/* Photo 3: Right */}
+          {/* Photo 3: shooting range */}
           <div className="rounded-2xl border-[3px] border-white shadow-md overflow-hidden aspect-[3/4] bg-[#e2dcd0] group">
             <img
-              src="/images/about-gallery-3.png"
-              alt="Hikers relaxing and chatting on the rocks"
+              src="/images/kanyimon.JPG"
+              alt="someone on a shooting range"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-bottom scale-[1.22] group-hover:scale-[1.28] transition-transform duration-300"
             />
