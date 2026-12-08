@@ -9,6 +9,7 @@ import AdventureShowcase from "./components/AdventureShowcase";
 import PlacesSection from "./components/PlacesSection";
 import Explore from "./components/Explore";
 import AboutPage from "./components/AboutPage";
+import PrivacyPolicyPage from "./components/PrivacyPolicyPage";
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState("home");
@@ -66,6 +67,8 @@ export default function App() {
             onOpenExplore={() => setExploreModalOpen(true)}
             onOpenContact={() => setContactModalOpen(true)}
           />
+        ) : currentPage === "privacy" ? (
+          <PrivacyPolicyPage />
         ) : (
           <>
             <Hero
