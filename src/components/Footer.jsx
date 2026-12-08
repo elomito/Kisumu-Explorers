@@ -174,13 +174,19 @@ export default function Footer({ onNavigate }) {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 text-[11px] text-[#9c9485]">
           <span>Made in Kisumu</span>
 
-          <ul className="flex flex-wrap items-center gap-x-2">
+           <ul className="flex flex-wrap items-center gap-x-2">
             {legalLinks.map((link, index) => (
               <li key={link} className="flex items-center gap-2">
                 {index > 0 && <span aria-hidden="true">•</span>}
                 <a
-                  href="#"
-                  className="transition-colors hover:text-white focus-visible:text-white"
+                  href={link === "Privacy Policy" ? "#privacy" : "#"}
+                  onClick={(e) => {
+                    if (link === "Privacy Policy" && onNavigate) {
+                      e.preventDefault();
+                      onNavigate("privacy");
+                    }
+                  }}
+                  className="transition-colors hover:text-white focus-visible:text-white cursor-pointer"
                 >
                   {link}
                 </a>
