@@ -9,6 +9,7 @@ import PlacesSection from "./components/PlacesSection";
 import Explore from "./components/Explore";
 import AboutPage from "./components/AboutPage";
 import DiscoverPage from "./components/DiscoverPage";
+import PrivacyPolicyPage from "./components/PrivacyPolicyPage";
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState("home");
@@ -76,6 +77,8 @@ export default function App() {
             initialTrailId={discoverTrailId}
             onOpenContact={() => setContactModalOpen(true)}
           />
+        ) : currentPage === "privacy" ? (
+          <PrivacyPolicyPage />
         ) : (
           <>
             <Hero
