@@ -54,6 +54,10 @@ class ApiTests(APITestCase):
         self.assertEqual(Trail.objects.count(), 6)
         self.assertEqual(Place.objects.get(name="Riat Hills").trail.slug, "riat-hills")
 
+    def test_trail_category_is_normalised(self):
+        Trail.objects.create(title="T", category="Boat Riding", location="L")
+        self.assertEqual(self.client.get("/api/trails/").json()[0]["category"], "boat-riding")
+
     def test_gallery_flags_and_filters(self):
         GalleryPhoto.objects.create(image=fake_image(), caption="feat", is_featured=True)
         GalleryPhoto.objects.create(image=fake_image(), caption="plain")

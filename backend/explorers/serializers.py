@@ -1,3 +1,4 @@
+from django.utils.text import slugify
 from rest_framework import serializers
 
 from .models import GalleryPhoto, Inquiry, Place, Trail, VisitedLocation
@@ -45,6 +46,7 @@ class TrailSerializer(ImageMixin, serializers.ModelSerializer):
     groupSize = serializers.CharField(source="group_size")
     priceLabel = serializers.CharField(source="price_label")
     highlights = serializers.SlugRelatedField(many=True, read_only=True, slug_field="text")
+    category = serializers.SerializerMethodField()
 
     class Meta:
         model = Trail
@@ -53,6 +55,10 @@ class TrailSerializer(ImageMixin, serializers.ModelSerializer):
             "duration", "groupSize", "price", "priceLabel", "rating", "reviews",
             "description", "highlights", "image", "thumbnail",
         ]
+
+    def get_category(self, obj):
+        # "Boat Riding" and "boat-riding" typed in the admin are the same filter
+        return slugify(obj.category)
 
 
 class GalleryPhotoSerializer(ImageMixin, serializers.ModelSerializer):
