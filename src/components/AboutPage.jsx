@@ -1,7 +1,18 @@
 import { ArrowRight, MapPin, DoorOpen, Users } from "lucide-react";
 import { Button } from "./ui/button";
+import { useApiList } from "../lib/useApi";
+
+const FALLBACK_GALLERY = [
+  { image: "/images/boat.jpg", caption: "A man on a boat" },
+  { image: "/images/zip-lining.jpg", caption: "A girl on the zip line" },
+  { image: "/images/kanyimon.JPG", caption: "Someone on a shooting range" },
+];
 
 export default function AboutPage({ onOpenExplore }) {
+  const { data: featured } = useApiList("/gallery/?featured=true");
+  // Use the team's featured photos once there are 3 of them; until then keep the originals
+  const galleryPhotos = featured.length >= 3 ? featured.slice(0, 3) : FALLBACK_GALLERY;
+
   const scrollToStory = (event) => {
     event.preventDefault();
     document
@@ -298,35 +309,21 @@ export default function AboutPage({ onOpenExplore }) {
 
         {/* 3 Photos Grid */}
         <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 lg:gap-8 mt-12 items-center">
-          {/* Photo 1: boat riding*/}
-          <div className="rounded-2xl border-[3px] border-white shadow-md overflow-hidden aspect-[3/4] bg-[#e2dcd0] group">
-            <img
-              src="/images/boat.jpg"
-              alt="A man on a boat"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-bottom scale-[1.22] group-hover:scale-[1.28] transition-transform duration-300"
-            />
-          </div>
-
-          {/* Photo 2: zip lining */}
-          <div className="rounded-2xl border-[3px] border-white shadow-xl overflow-hidden aspect-[3/4] bg-[#e2dcd0] sm:-translate-y-2 sm:scale-[1.04] group">
-            <img
-              src="/images/zip-lining.jpg"
-              alt="A girl on the zip lign"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-bottom scale-[1.22] group-hover:scale-[1.28] transition-transform duration-300"
-            />
-          </div>
-
-          {/* Photo 3: shooting range */}
-          <div className="rounded-2xl border-[3px] border-white shadow-md overflow-hidden aspect-[3/4] bg-[#e2dcd0] group">
-            <img
-              src="/images/kanyimon.JPG"
-              alt="someone on a shooting range"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-bottom scale-[1.22] group-hover:scale-[1.28] transition-transform duration-300"
-            />
-          </div>
+          {galleryPhotos.map((photo, index) => (
+            <div
+              key={photo.id ?? photo.image}
+              className={`rounded-2xl border-[3px] border-white overflow-hidden aspect-[3/4] bg-[#e2dcd0] group ${
+                index === 1 ? "shadow-xl sm:-translate-y-2 sm:scale-[1.04]" : "shadow-md"
+              }`}
+            >
+              <img
+                src={photo.thumbnail ?? photo.image}
+                alt={photo.caption}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-bottom scale-[1.22] group-hover:scale-[1.28] transition-transform duration-300"
+              />
+            </div>
+          ))}
         </div>
 
         {/* View gallery button */}
