@@ -111,6 +111,10 @@ class ApiTests(APITestCase):
         page = self.client.get(reverse("admin:explorers_trail_add"))
         self.assertContains(page, 'data-preview-card="trail"')
         self.assertContains(page, "explorers/card_preview.js")
+        for name in ["trail", "visitedlocation"]:
+            page = self.client.get(reverse(f"admin:explorers_{name}_add"))
+            self.assertContains(page, "data-route-stops")
+            self.assertContains(page, "explorers/route_preview.js")
 
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)

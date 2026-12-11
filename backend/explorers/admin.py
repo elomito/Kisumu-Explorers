@@ -1,3 +1,6 @@
+import json
+
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
@@ -10,6 +13,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 from .models import (
     Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation,
 )
+from .route import route_stops
 
 
 def unhandled_inquiries(request):
@@ -32,11 +36,21 @@ class ContentAdmin(ModelAdmin):
         return format_html('<a href="{}" class="text-primary-600 font-semibold">{}</a>', url, label)
 
 
+def add_route_preview(form, field, current_id):
+    """Hands route_preview.js the other stops, through attributes on one form input."""
+    stops = [{key: stop[key] for key in ("id", "name", "order")} for stop in route_stops()]
+    form.base_fields[field].widget.attrs.update({
+        "data-route-stops": json.dumps(stops),
+        "data-route-current": current_id,
+        "data-route-image": settings.UNFOLD["SITE_URL"].rstrip("/") + "/images/trails-background.png",
+    })
+
+
 class CardPreviewMixin:
     """Shows the website card next to the form, updating while the team types."""
 
     class Media:
-        js = ["explorers/card_preview.js"]
+        js = ["explorers/card_preview.js", "explorers/route_preview.js"]
         css = {"all": ["explorers/card_preview.css"]}
 
     def get_form(self, request, obj=None, **kwargs):
@@ -45,6 +59,7 @@ class CardPreviewMixin:
         attrs = form.base_fields["image"].widget.attrs
         attrs["data-preview-card"] = "trail"
         attrs["data-current-url"] = obj.image.url if obj and obj.image else ""
+        add_route_preview(form, "title", f"trail-{obj.pk}" if obj else "new")
         return form
 
 
@@ -109,6 +124,15 @@ class VisitedLocationAdmin(ContentAdmin):
     list_display = ["name", "order", "date_visited", "is_published"]
     list_editable = ["order", "is_published"]
     ordering = ["order"]
+
+    class Media:
+        js = ["explorers/route_preview.js"]
+        css = {"all": ["explorers/card_preview.css"]}
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        add_route_preview(form, "name", f"visit-{obj.pk}" if obj else "new")
+        return form
 
 
 @admin.register(Inquiry)

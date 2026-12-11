@@ -27,3 +27,10 @@
 .card-preview__price small, .card-preview__price strong { display: block; }
 .card-preview__price small { font-size: 10px; color: #9e9685; }
 .card-preview__price strong { font-size: 17px; font-weight: 900; }
+
+.route-preview { display: block; width: 100%; background: #262216; border-radius: 12px; }
+.route-preview__line { fill: none; stroke: #22e3f0; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.route-preview__dot { fill: #fff; }
+.route-preview__name { fill: #fff; font-size: 30px; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 6; }
+.route-preview__dot.route-preview__mine { fill: #e75606; stroke: #fff; stroke-width: 4; }
+.route-preview__name.route-preview__mine { fill: #ffb380; font-weight: 800; font-size: 38px; }
