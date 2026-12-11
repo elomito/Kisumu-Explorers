@@ -116,6 +116,10 @@ class Inquiry(models.Model):
     name = models.CharField(max_length=120)
     email = models.EmailField()
     group_size = models.CharField(max_length=60, blank=True)
+    trail = models.ForeignKey(
+        Trail, null=True, blank=True, on_delete=models.SET_NULL, related_name="inquiries",
+        help_text="Set when the visitor pressed Reserve on an adventure.",
+    )
     message = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     handled = models.BooleanField(default=False, help_text="Tick once someone has replied.")

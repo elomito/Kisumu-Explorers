@@ -96,11 +96,11 @@ class VisitedLocationAdmin(ModelAdmin):
 
 @admin.register(Inquiry)
 class InquiryAdmin(ModelAdmin):
-    list_display = ["created_at", "name", "email", "group_size", "handled"]
+    list_display = ["created_at", "name", "email", "trail", "group_size", "handled"]
     list_editable = ["handled"]
-    list_filter = ["handled", "created_at"]
+    list_filter = ["handled", "trail", "created_at"]
     search_fields = ["name", "email", "message"]
-    readonly_fields = ["name", "email", "group_size", "message", "created_at"]
+    readonly_fields = ["name", "email", "trail", "group_size", "message", "created_at"]
     actions = ["mark_handled"]
 
     def has_add_permission(self, request):

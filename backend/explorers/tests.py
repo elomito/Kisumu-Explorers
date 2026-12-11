@@ -77,6 +77,14 @@ class ApiTests(APITestCase):
         self.assertEqual(r.status_code, 201)
         self.assertEqual(Inquiry.objects.count(), 1)
 
+    def test_reservation_inquiry_records_trail(self):
+        trail = Trail.objects.create(title="Riat Hills", category="camping", location="L")
+        body = {"name": "A", "email": "a@x.com", "trail": trail.slug}
+        self.assertEqual(self.client.post("/api/inquiries/", body, format="json").status_code, 201)
+        self.assertEqual(Inquiry.objects.get().trail, trail)
+        body["trail"] = "missing"
+        self.assertEqual(self.client.post("/api/inquiries/", body, format="json").status_code, 400)
+
     def test_inquiry_validation_and_throttle(self):
         self.assertEqual(self.client.post("/api/inquiries/", {"name": "x", "email": "bad"}, format="json").status_code, 400)
         for _ in range(6):

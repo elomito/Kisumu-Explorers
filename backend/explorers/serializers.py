@@ -82,12 +82,16 @@ class VisitedLocationSerializer(serializers.ModelSerializer):
 
 class InquirySerializer(serializers.ModelSerializer):
     groupSize = serializers.CharField(source="group_size", required=False, allow_blank=True)
+    trail = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Trail.objects.filter(is_published=True),
+        required=False, allow_null=True,
+    )
     # Honeypot: real people never see/fill this. Bots usually do.
     website = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     class Meta:
         model = Inquiry
-        fields = ["name", "email", "groupSize", "message", "website"]
+        fields = ["name", "email", "groupSize", "message", "trail", "website"]
 
     def create(self, validated_data):
         validated_data.pop("website", None)
