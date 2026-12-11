@@ -17,13 +17,18 @@ def unhandled_inquiries(request):
     return count or ""
 
 
-def preview(obj, field="image", size=60):
-    img = getattr(obj, field)
-    if not img:
-        return "-"
-    return format_html(
-        '<img src="{}" style="height:{}px;border-radius:6px;object-fit:cover;">', img.url, size
-    )
+class PhotoPreviewMixin:
+    """Adds a read-only thumbnail of the uploaded image."""
+
+    readonly_fields = ["photo"]
+
+    @admin.display(description="Photo")
+    def photo(self, obj):
+        if not obj.image:
+            return "-"
+        return format_html(
+            '<img src="{}" style="height:60px;border-radius:6px;object-fit:cover;">', obj.image.url
+        )
 
 
 @admin.register(Category)
@@ -32,16 +37,11 @@ class CategoryAdmin(ModelAdmin):
 
 
 @admin.register(Place)
-class PlaceAdmin(ModelAdmin):
+class PlaceAdmin(PhotoPreviewMixin, ModelAdmin):
     list_display = ["name", "category", "trail", "photo", "order", "is_published"]
     list_editable = ["order", "is_published"]
     list_filter = ["category", "is_published"]
     search_fields = ["name", "description"]
-    readonly_fields = ["photo"]
-
-    @admin.display(description="Photo")
-    def photo(self, obj):
-        return preview(obj)
 
 
 class HighlightInline(TabularInline):
@@ -61,17 +61,12 @@ class TrailAdmin(ModelAdmin):
 
 
 @admin.register(GalleryPhoto)
-class GalleryPhotoAdmin(ModelAdmin):
+class GalleryPhotoAdmin(PhotoPreviewMixin, ModelAdmin):
     list_display = ["photo", "caption", "category", "place", "is_featured", "is_published", "order"]
     list_editable = ["is_featured", "is_published", "order"]
     list_filter = ["is_featured", "is_published", "category", "place"]
     search_fields = ["caption"]
-    readonly_fields = ["photo"]
     actions = ["publish", "hide", "feature"]
-
-    @admin.display(description="Photo")
-    def photo(self, obj):
-        return preview(obj)
 
     @admin.action(description="Show selected photos on the website")
     def publish(self, request, queryset):

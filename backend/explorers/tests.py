@@ -3,6 +3,7 @@ import io
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import override_settings
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from PIL import Image
 from django.urls import reverse
@@ -97,6 +98,15 @@ class ApiTests(APITestCase):
 
     def test_api_is_read_only(self):
         self.assertEqual(self.client.post("/api/places/", {}, format="json").status_code, 405)
+
+    def test_admin_pages_load(self):
+        self.client.force_login(User.objects.create_superuser("boss", "b@x.com", "pw"))
+        Place.objects.create(name="A", category=self.cat, image=fake_image())
+        GalleryPhoto.objects.create(image=fake_image())
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        for model in ["category", "place", "trail", "galleryphoto", "visitedlocation", "inquiry"]:
+            url = reverse(f"admin:explorers_{model}_changelist")
+            self.assertEqual(self.client.get(url).status_code, 200, model)
 
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
