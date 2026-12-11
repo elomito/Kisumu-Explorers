@@ -111,6 +111,13 @@ class ApiTests(APITestCase):
         edit_url = reverse("admin:explorers_place_change", args=[place.pk])
         self.assertContains(self.client.get(reverse("admin:explorers_place_changelist")), f'href="{edit_url}" class=')
 
+    def test_card_preview_is_wired_into_forms(self):
+        self.client.force_login(User.objects.create_superuser("boss", "b@x.com", "pw"))
+        for model in ["place", "trail"]:
+            page = self.client.get(reverse(f"admin:explorers_{model}_add"))
+            self.assertContains(page, f'data-preview-card="{model}"')
+            self.assertContains(page, "explorers/card_preview.js")
+
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)

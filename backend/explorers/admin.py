@@ -32,6 +32,24 @@ class ContentAdmin(ModelAdmin):
         return format_html('<a href="{}" class="text-primary-600 font-semibold">{}</a>', url, label)
 
 
+class CardPreviewMixin:
+    """Shows the website card next to the form, updating while the team types."""
+
+    preview_card = None  # "place" or "trail"
+
+    class Media:
+        js = ["explorers/card_preview.js"]
+        css = {"all": ["explorers/card_preview.css"]}
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        # The script finds the image input by these attributes
+        attrs = form.base_fields["image"].widget.attrs
+        attrs["data-preview-card"] = self.preview_card
+        attrs["data-current-url"] = obj.image.url if obj and obj.image else ""
+        return form
+
+
 class PhotoPreviewMixin:
     """Adds a read-only thumbnail of the uploaded image."""
 
@@ -52,7 +70,8 @@ class CategoryAdmin(ContentAdmin):
 
 
 @admin.register(Place)
-class PlaceAdmin(PhotoPreviewMixin, ContentAdmin):
+class PlaceAdmin(CardPreviewMixin, PhotoPreviewMixin, ContentAdmin):
+    preview_card = "place"
     list_display = ["name", "category", "trail", "photo", "order", "is_published"]
     list_editable = ["order", "is_published"]
     list_filter = ["category", "is_published"]
@@ -66,7 +85,8 @@ class HighlightInline(TabularInline):
 
 
 @admin.register(Trail)
-class TrailAdmin(ContentAdmin):
+class TrailAdmin(CardPreviewMixin, ContentAdmin):
+    preview_card = "trail"
     list_display = ["title", "location", "difficulty", "price", "order", "is_published"]
     list_editable = ["order", "is_published"]
     list_filter = ["category", "is_published"]
