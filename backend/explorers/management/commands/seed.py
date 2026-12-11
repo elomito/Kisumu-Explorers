@@ -40,8 +40,8 @@ class Command(BaseCommand):
                 self.attach_image(trail, image)
 
     def seed_visited(self, rows):
-        for order, row in enumerate(rows, start=1):
-            VisitedLocation.objects.get_or_create(name=row["name"], defaults={**row, "order": order})
+        for row in rows:
+            VisitedLocation.objects.get_or_create(name=row["name"], defaults=row)
 
     def category(self, name):
         """Reuse a category however it is capitalised or hyphenated."""

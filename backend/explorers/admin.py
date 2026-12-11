@@ -75,9 +75,9 @@ class HighlightInline(TabularInline):
 
 @admin.register(Trail)
 class TrailAdmin(CardPreviewMixin, PhotoPreviewMixin, ContentAdmin):
-    list_display = ["title", "photo", "category", "location", "price", "order", "show_on_home", "is_published"]
-    list_editable = ["order", "show_on_home", "is_published"]
-    list_filter = ["show_on_home", "category", "is_published"]
+    list_display = ["title", "photo", "category", "price", "order", "show_on_home", "show_on_route", "route_order", "is_published"]
+    list_editable = ["order", "show_on_home", "show_on_route", "route_order", "is_published"]
+    list_filter = ["show_on_home", "show_on_route", "category", "is_published"]
     search_fields = ["title", "location"]
     inlines = [HighlightInline]
     prepopulated_fields = {"slug": ["title"]}

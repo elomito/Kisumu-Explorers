@@ -62,11 +62,13 @@ class ApiTests(APITestCase):
         feat = self.client.get("/api/gallery/?featured=true").json()
         self.assertEqual([p["caption"] for p in feat], ["feat"])
 
-    def test_visited_in_route_order(self):
-        VisitedLocation.objects.create(name="Two", order=2)
-        VisitedLocation.objects.create(name="One", order=1)
+    def test_route_combines_ticked_trails_and_visited_places(self):
+        VisitedLocation.objects.create(name="Airport", order=2)
+        VisitedLocation.objects.create(name="Zone01", order=1)
+        Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L", show_on_route=True, route_order=3)
+        Trail.objects.create(title="Unticked", category=self.cat, location="L")
         data = self.client.get("/api/visited/").json()
-        self.assertEqual([v["name"] for v in data], ["One", "Two"])
+        self.assertEqual([stop["name"] for stop in data], ["Zone01", "Airport", "Kit Mikayi"])
 
     def test_inquiry_saved_and_honeypot(self):
         r = self.client.post("/api/inquiries/", {"name": "Amina", "email": "a@x.com", "groupSize": "2 people", "message": "Hi"}, format="json")

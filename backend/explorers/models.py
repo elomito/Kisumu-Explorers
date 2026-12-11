@@ -47,6 +47,8 @@ class Trail(Publishable):
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="trails/", blank=True)
     show_on_home = models.BooleanField("Show on home page", default=False, help_text="Adds a card to the home page.")
+    show_on_route = models.BooleanField("Show on route", default=False, help_text="Adds a stop to the home page route.")
+    route_order = models.PositiveIntegerField("Route order", default=0, help_text="Smaller numbers come first on the route.")
     order = models.PositiveIntegerField("Display order", default=0)
 
     class Meta:

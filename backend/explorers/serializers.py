@@ -1,7 +1,7 @@
 from django.utils.text import slugify
 from rest_framework import serializers
 
-from .models import GalleryPhoto, Inquiry, Trail, VisitedLocation
+from .models import GalleryPhoto, Inquiry, Trail
 
 
 def image_urls(request, image):
@@ -58,17 +58,18 @@ class GalleryPhotoSerializer(ImageMixin, serializers.ModelSerializer):
         fields = ["id", "caption", "category", "trail", "featured", "image", "thumbnail"]
 
 
-class VisitedLocationSerializer(serializers.ModelSerializer):
+class RouteStopSerializer(serializers.Serializer):
+    """One stop from route.route_stops()."""
+
+    id = serializers.CharField()
+    name = serializers.CharField()
+    order = serializers.IntegerField()
+    date_visited = serializers.DateField(allow_null=True)
+    description = serializers.CharField(allow_blank=True)
     photo = serializers.SerializerMethodField()
 
-    class Meta:
-        model = VisitedLocation
-        fields = ["id", "name", "order", "date_visited", "description", "photo"]
-
-    def get_photo(self, obj):
-        if obj.photo_id:
-            return image_urls(self.context.get("request"), obj.photo.image)[1]
-        return None
+    def get_photo(self, stop):
+        return image_urls(self.context.get("request"), stop["image"])[1]
 
 
 class InquirySerializer(serializers.ModelSerializer):
