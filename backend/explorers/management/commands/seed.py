@@ -43,7 +43,7 @@ class Command(BaseCommand):
         for row in rows:
             if "trail" in row:
                 trail = Trail.objects.get(slug=row["trail"])
-                VisitedLocation.objects.get_or_create(trail=trail, defaults={"position": row["position"]})
+                VisitedLocation.objects.get_or_create(trail=trail, defaults={"x": row["x"], "y": row["y"]})
             else:
                 VisitedLocation.objects.get_or_create(name=row["name"], defaults=row)
 

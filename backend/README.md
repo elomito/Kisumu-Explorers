@@ -23,7 +23,7 @@ Images go to `media/` locally. Set `CLOUDINARY_URL` in `.env` and they go to Clo
 |---|---|---|
 | GET | `/api/trails/` | `slug, title, subtitle, tag, category, categoryName, showOnHome, location, elevation, difficulty, duration, groupSize, price, priceLabel, rating, reviews, description, highlights[], image, thumbnail` |
 | GET | `/api/gallery/` | filters: `?featured=true` `?category=Hiking` `?trail=<slug>` |
-| GET | `/api/visited/` | route stops from start to end: `id, name, position, date_visited, description, photo` (`position` is % along the line) |
+| GET | `/api/route/` | `{path, extensions, stops}`; `path` is the line as `[x, y]` pixels of `trails-background.png`, `stops` run from its start: `id, name, x, y, date_visited, description, photo` |
 | POST | `/api/inquiries/` | body: `{name, email, groupSize, message, trail}` (`trail` is an optional trail slug); 5 per hour per IP; honeypot field `website` must stay empty |
 
 Only items with "Show on website" ticked are returned.

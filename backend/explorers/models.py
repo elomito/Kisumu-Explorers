@@ -1,7 +1,8 @@
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
+
+from .route_geometry import BASE_PATH
 
 
 class PublishableQuerySet(models.QuerySet):
@@ -100,16 +101,15 @@ class VisitedLocation(Publishable):
         verbose_name="Adventure", help_text="Pick one of your adventures, or leave empty and type a name.",
     )
     name = models.CharField(max_length=120, blank=True, help_text="Only needed for somewhere that is not an adventure.")
-    position = models.FloatField(
-        "Position on route (%)", validators=[MinValueValidator(0), MaxValueValidator(100)],
-        help_text="Click the picture below to choose the spot.",
-    )
+    # Where it sits, in pixels of the route picture. Set by clicking in the admin.
+    x = models.FloatField("Across")
+    y = models.FloatField("Down")
     date_visited = models.DateField(null=True, blank=True)
     description = models.CharField(max_length=240, blank=True)
     photo = models.ForeignKey(GalleryPhoto, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
-        ordering = ["position"]
+        ordering = ["pk"]
 
     @property
     def display_name(self):
@@ -121,6 +121,19 @@ class VisitedLocation(Publishable):
 
     def __str__(self):
         return self.display_name
+
+
+class RouteShape(models.Model):
+    """How far the home page route has been extended. There is only ever one row."""
+
+    extensions = models.JSONField(default=list, blank=True)
+
+    @classmethod
+    def load(cls):
+        return cls.objects.filter(pk=1).first() or cls(pk=1)
+
+    def path(self):
+        return BASE_PATH + [point for points in self.extensions for point in points]
 
 
 class Inquiry(models.Model):

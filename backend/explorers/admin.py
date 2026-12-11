@@ -14,8 +14,8 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 from .models import (
     Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation,
 )
-from .forms import TrailForm
-from .route import route_stops
+from .forms import TrailForm, VisitForm
+from .route import route_data
 
 
 def unhandled_inquiries(request):
@@ -38,11 +38,12 @@ class ContentAdmin(ModelAdmin):
         return format_html('<a href="{}" class="text-primary-600 font-semibold">{}</a>', url, label)
 
 
-def add_route_picker(form, field, current_id):
-    """Hands route_preview.js the other stops, through attributes on the position input."""
-    stops = [{key: stop[key] for key in ("id", "name", "position")} for stop in route_stops()]
-    form.base_fields[field].widget.attrs.update({
-        "data-route-stops": json.dumps(stops),
+def add_route_picker(form, current_id):
+    """Hands route_preview.js the line and stops, through attributes on the "spot" input."""
+    data = route_data()
+    data["stops"] = [{key: stop[key] for key in ("id", "name", "x", "y")} for stop in data["stops"]]
+    form.base_fields["spot"].widget.attrs.update({
+        "data-route": json.dumps(data),
         "data-route-current": current_id or "",
         "data-route-image": settings.UNFOLD["SITE_URL"].rstrip("/") + "/images/trails-background.png",
     })
@@ -62,7 +63,7 @@ class CardPreviewMixin:
         attrs["data-preview-card"] = "trail"
         attrs["data-current-url"] = obj.image.url if obj and obj.image else ""
         stop = getattr(obj, "route_stop", None)
-        add_route_picker(form, "route_position", stop and stop.pk)
+        add_route_picker(form, stop and stop.pk)
         return form
 
 
@@ -138,14 +139,19 @@ class GalleryPhotoAdmin(PhotoPreviewMixin, ContentAdmin):
 
 @admin.register(VisitedLocation)
 class VisitedLocationAdmin(ContentAdmin):
-    list_display = ["stop_name", "position", "date_visited", "is_published"]
+    list_display = ["stop_name", "date_visited", "is_published"]
     list_editable = ["is_published"]
     list_select_related = ["trail"]
-    ordering = ["position"]
+    form = VisitForm
 
     class Media:
         js = ["explorers/route_preview.js"]
         css = {"all": ["explorers/card_preview.css"]}
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if isinstance(form, VisitForm):  # not when editing from the list page
+            form.save_route_change()
 
     @admin.display(description="Place")
     def stop_name(self, obj):
@@ -153,7 +159,7 @@ class VisitedLocationAdmin(ContentAdmin):
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
-        add_route_picker(form, "position", obj and obj.pk)
+        add_route_picker(form, obj and obj.pk)
         # Hidden adventures would never appear on the route, so do not offer them
         choices = Q(is_published=True) | Q(pk=obj and obj.trail_id)
         form.base_fields["trail"].queryset = Trail.objects.filter(choices)

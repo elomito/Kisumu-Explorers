@@ -148,31 +148,38 @@
   "visited": [
     {
       "name": "zone01kisumu",
-      "position": 0.0
+      "x": 250.0,
+      "y": 510.0
     },
     {
       "trail": "kajulu-hills",
-      "position": 16.7
+      "x": 413.4,
+      "y": 420.8
     },
     {
       "trail": "lake-victoria",
-      "position": 33.3
+      "x": 493.0,
+      "y": 363.4
     },
     {
       "name": "Airport",
-      "position": 50.0
+      "x": 666.1,
+      "y": 264.1
     },
     {
       "trail": "kit-mikayi",
-      "position": 66.7
+      "x": 776.5,
+      "y": 330.6
     },
     {
       "name": "Impala Park",
-      "position": 83.3
+      "x": 938.1,
+      "y": 290.6
     },
     {
       "name": "Homabay",
-      "position": 100.0
+      "x": 1046.0,
+      "y": 287.0
     }
   ]
 }

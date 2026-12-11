@@ -63,7 +63,8 @@ class RouteStopSerializer(serializers.Serializer):
 
     id = serializers.IntegerField()
     name = serializers.CharField()
-    position = serializers.FloatField()
+    x = serializers.FloatField()
+    y = serializers.FloatField()
     date_visited = serializers.DateField(allow_null=True)
     description = serializers.CharField(allow_blank=True)
     photo = serializers.SerializerMethodField()

@@ -4,48 +4,16 @@ import { useApiList } from "../lib/useApi";
 const WIDTH = 1217;
 const HEIGHT = 621;
 
-// The shape of the snake, from the first stop to the last
-const ROUTE = [
-  [250, 510], [233, 468], [250, 465], [368, 472], [398, 428], [430, 413],
-  [466, 422], [472, 452], [490, 455], [502, 430], [535, 426], [538, 408],
-  [495, 375], [491, 352], [505, 338], [553, 362], [590, 332], [598, 288],
-  [622, 272], [678, 262], [694, 283], [710, 298], [718, 326], [740, 342],
-  [724, 368], [735, 385], [765, 377], [783, 345], [774, 325], [797, 321],
-  [798, 343], [828, 332], [826, 303], [838, 287], [875, 268], [897, 266],
-  [912, 287], [933, 293], [952, 284], [960, 260], [975, 253], [990, 264],
-  [975, 284], [990, 322], [1008, 314], [997, 301], [1013, 298], [1030, 315],
-  [1046, 287],
-];
-
-const SEGMENTS = ROUTE.slice(1).map(([x, y], i) => {
-  const [fromX, fromY] = ROUTE[i];
-  return { fromX, fromY, x, y, length: Math.hypot(x - fromX, y - fromY) };
-});
-const ROUTE_LENGTH = SEGMENTS.reduce((sum, segment) => sum + segment.length, 0);
-
-/** The point a fraction (0 to 1) of the way along the route, in % of the picture. */
-function pointOnRoute(fraction) {
-  let remaining = fraction * ROUTE_LENGTH;
-  let segment = SEGMENTS[0];
-  for (segment of SEGMENTS) {
-    if (remaining <= segment.length) break;
-    remaining -= segment.length;
-  }
-  const part = Math.min(remaining / segment.length, 1);
-  return {
-    x: ((segment.fromX + (segment.x - segment.fromX) * part) / WIDTH) * 100,
-    y: ((segment.fromY + (segment.y - segment.fromY) * part) / HEIGHT) * 100,
-  };
-}
-
 function formatVisit(date) {
   if (!date) return "";
   return new Date(date).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 }
 
 export default function Explore() {
-  // Places the team has visited, in route order. Empty/failed request = line only.
-  const { data: visited } = useApiList("/visited/");
+  // The line and the places visited, both edited in the admin. Failed request = plain picture.
+  const { data: route } = useApiList("/route/");
+  const path = route.path ?? [];
+  const visited = route.stops ?? [];
 
   return (
     <section
@@ -82,7 +50,7 @@ export default function Explore() {
             aria-hidden="true"
           >
             <polyline
-              points={ROUTE.map((point) => point.join(",")).join(" ")}
+              points={path.map((point) => point.join(",")).join(" ")}
               fill="none"
               stroke="#22e3f0"
               strokeWidth="6"
@@ -92,8 +60,9 @@ export default function Explore() {
           </svg>
 
           {visited.map((place, index) => {
-            // The team picks each spot by clicking the route in the admin
-            const { x, y } = pointOnRoute(place.position / 100);
+            // The team picks each spot by clicking the picture in the admin
+            const x = (place.x / WIDTH) * 100;
+            const y = (place.y / HEIGHT) * 100;
             // Neighbouring names alternate above and below to avoid overlapping
             const nameBelow = index % 2 === 0;
             const cardBelow = y < 50;

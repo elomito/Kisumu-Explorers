@@ -1,9 +1,10 @@
 from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 
 from .models import GalleryPhoto, Inquiry, Trail
-from .route import route_stops
+from .route import route_data
 from .serializers import (
     GalleryPhotoSerializer, InquirySerializer,
     RouteStopSerializer, TrailSerializer,
@@ -45,11 +46,13 @@ class GalleryPhotoViewSet(PublishedViewSet):
         return qs
 
 
-class VisitedLocationViewSet(viewsets.ViewSet):
-    """The stops on the home page route, in order."""
+class RouteView(APIView):
+    """The home page route: the line and its stops, in order."""
 
-    def list(self, request):
-        return Response(RouteStopSerializer(route_stops(), many=True, context={"request": request}).data)
+    def get(self, request):
+        data = route_data()
+        data["stops"] = RouteStopSerializer(data["stops"], many=True, context={"request": request}).data
+        return Response(data)
 
 
 class InquiryViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):

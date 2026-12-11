@@ -35,3 +35,5 @@
 .route-preview__name { fill: #fff; font-size: 30px; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 6; }
 .route-preview__dot.route-preview__mine { fill: #e75606; stroke: #fff; stroke-width: 4; }
 .route-preview__name.route-preview__mine { fill: #ffb380; font-weight: 800; font-size: 38px; }
+.route-picker__button { margin-top: 8px; border: 1px solid #d6ccb9; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+.route-picker__button[hidden] { display: none; }

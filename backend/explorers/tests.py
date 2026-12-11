@@ -9,7 +9,7 @@ from PIL import Image
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
-from .forms import TrailForm
+from .forms import TrailForm, VisitForm
 from .models import Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation
 
 
@@ -63,26 +63,47 @@ class ApiTests(APITestCase):
         feat = self.client.get("/api/gallery/?featured=true").json()
         self.assertEqual([p["caption"] for p in feat], ["feat"])
 
-    def test_route_stops_are_ordered_by_position(self):
+    def test_route_stops_run_from_start_to_end_of_the_line(self):
         trail = Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L", description="Rock")
-        VisitedLocation.objects.create(trail=trail, position=80)
-        VisitedLocation.objects.create(name="Airport", position=20)
-        data = self.client.get("/api/visited/").json()
-        self.assertEqual([(s["name"], s["position"]) for s in data], [("Airport", 20.0), ("Kit Mikayi", 80.0)])
-        self.assertEqual(data[1]["description"], "Rock")
+        VisitedLocation.objects.create(trail=trail, x=1046, y=287)
+        VisitedLocation.objects.create(name="Airport", x=250, y=510)
+        data = self.client.get("/api/route/").json()
+        self.assertEqual([s["name"] for s in data["stops"]], ["Airport", "Kit Mikayi"])
+        self.assertEqual(data["path"][-1], [1046, 287])
+        self.assertEqual(data["stops"][1]["description"], "Rock")
         trail.is_published = False
         trail.save()
-        self.assertEqual(len(self.client.get("/api/visited/").json()), 1)
+        self.assertEqual(len(self.client.get("/api/route/").json()["stops"]), 1)
+
+    def test_clicking_away_extends_the_line_and_it_can_be_shortened(self):
+        form = VisitForm({"name": "Far", "spot": "1100,200", "is_published": True,
+                          "route_change": '{"extend": [[1080, 250], [1100, 200]]}'})
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        form.save_route_change()
+        data = self.client.get("/api/route/").json()
+        self.assertEqual(data["path"][-1], [1100, 200])
+        self.assertEqual((data["stops"][0]["x"], data["stops"][0]["y"]), (1100, 200))
+        form = VisitForm({"name": "Far", "spot": "1100,200", "route_change": '{"shorten": true}'},
+                         instance=VisitedLocation.objects.get())
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save_route_change()
+        self.assertEqual(self.client.get("/api/route/").json()["path"][-1], [1046, 287])
+
+    def test_bad_spot_or_extension_is_ignored(self):
+        self.assertFalse(VisitForm({"name": "A", "spot": "9999,1"}).is_valid())
+        form = VisitForm({"name": "A", "spot": "300,300", "route_change": '{"extend": [["x", 1]]}'})
+        self.assertEqual(form.route_change(), ([], False))
 
     def test_route_switch_on_trail_form(self):
         trail = Trail.objects.create(title="T", category=self.cat, location="L")
         data = {"title": "T", "slug": "t", "category": self.cat.pk, "location": "L", "reviews": 0, "order": 0}
         self.assertFalse(TrailForm({**data, "on_route": True}, instance=trail).is_valid())
-        form = TrailForm({**data, "on_route": True, "route_position": 40}, instance=trail)
+        form = TrailForm({**data, "on_route": True, "spot": "300,400"}, instance=trail)
         self.assertTrue(form.is_valid(), form.errors)
         form.save()
         form.save_stop()
-        self.assertEqual(VisitedLocation.objects.get(trail=trail).position, 40)
+        self.assertEqual(VisitedLocation.objects.get(trail=trail).x, 300)
         form = TrailForm(data, instance=trail)
         self.assertTrue(form.is_valid(), form.errors)
         form.save_stop()
@@ -131,7 +152,7 @@ class ApiTests(APITestCase):
         self.assertContains(page, "explorers/card_preview.js")
         for name in ["trail", "visitedlocation"]:
             page = self.client.get(reverse(f"admin:explorers_{name}_add"))
-            self.assertContains(page, "data-route-stops")
+            self.assertContains(page, "data-route=")
             self.assertContains(page, "explorers/route_preview.js")
 
     def test_route_dropdown_offers_only_visible_adventures(self):
