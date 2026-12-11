@@ -1,4 +1,5 @@
 import io
+from datetime import timedelta
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -9,10 +10,11 @@ from django.core import mail
 from django.core.cache import cache
 from PIL import Image
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .forms import TrailForm, VisitForm
-from .models import Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation
+from .models import Booking, Departure, Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation
 
 
 def fake_image(name="t.jpg"):
@@ -187,3 +189,54 @@ class ApiTests(APITestCase):
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)
+
+
+@override_settings(TEAM_EMAILS=["team@example.com"])
+class BookingTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        category = Category.objects.create(name="Hiking")
+        self.trail = Trail.objects.create(title="Riat Hills", category=category, location="L")
+        today = timezone.localdate()
+        self.date = Departure.objects.create(trail=self.trail, date=today + timedelta(days=7), seats=5)
+        self.past = Departure.objects.create(trail=self.trail, date=today - timedelta(days=1), seats=5)
+
+    def book(self, seats=2, departure=None, **extra):
+        body = {"departure": (departure or self.date).pk, "name": "Amina", "email": "a@x.com",
+                "phone": "0712 345 678", "seats": seats, **extra}
+        return self.client.post("/api/bookings/", body, format="json")
+
+    def dates(self):
+        return self.client.get("/api/trails/riat-hills/").json()["departures"]
+
+    def test_booking_holds_seats_and_emails_both(self):
+        self.assertEqual(self.book().status_code, 201)
+        self.assertEqual([(d["id"], d["seatsLeft"]) for d in self.dates()], [(self.date.pk, 3)])
+        self.assertEqual([m.to for m in mail.outbox], [["team@example.com"], ["a@x.com"]])
+
+    def test_cannot_overbook_or_book_closed_past_or_bad_requests(self):
+        self.assertEqual(self.book(seats=6).status_code, 400)
+        self.assertEqual(self.book(departure=self.past).status_code, 400)
+        self.assertEqual(self.book(seats=0).status_code, 400)
+        self.assertEqual(self.book(phone="call me").status_code, 400)
+        self.assertEqual(Booking.objects.count(), 0)
+        cache.clear()
+        self.date.is_open = False
+        self.date.save()
+        self.assertEqual(self.book().status_code, 400)
+
+    def test_admin_confirm_emails_and_cancel_frees_seats(self):
+        self.book()
+        mail.outbox.clear()
+        self.client.force_login(User.objects.create_superuser("boss", "b@x.com", "pw"))
+        url = reverse("admin:explorers_booking_changelist")
+        pk = Booking.objects.get().pk
+        self.client.post(url, {"action": "confirm", "_selected_action": [pk]})
+        self.assertEqual(Booking.objects.get().status, "confirmed")
+        self.assertEqual(len(mail.outbox), 1)
+        self.client.post(url, {"action": "cancel", "_selected_action": [pk]})
+        self.assertEqual(self.date.seats_left(), 5)
+        self.assertEqual(self.client.get(url).status_code, 200)
+        edit = reverse("admin:explorers_trail_change", args=[self.trail.pk])
+        self.assertEqual(self.client.get(edit).status_code, 200)
+

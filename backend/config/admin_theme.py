@@ -66,6 +66,7 @@ UNFOLD = {
             ),
             section(
                 "Messages",
+                link("Bookings", "event_available", "explorers_booking", badge="explorers.admin.pending_bookings"),
                 link("Inquiries", "mail", "explorers_inquiry", badge="explorers.admin.unhandled_inquiries"),
             ),
             section(

@@ -18,6 +18,15 @@ Admin: http://localhost:8000/team-portal/  ·  API: http://localhost:8000/api/
 
 Images go to `media/` locally. Set `CLOUDINARY_URL` in `.env` and they go to Cloudinary instead (no code change).
 
+## Bookings
+Add trip dates on a trail's edit page. Visitors book a date; the booking holds its seats until cancelled.
+Confirm or cancel under **Bookings** in the admin. No payment is taken yet.
+
+| Method | URL | Notes |
+|---|---|---|
+| GET | `/api/trails/<slug>/` | one adventure plus `departures: [{id, date, startTime, seatsLeft}]` |
+| POST | `/api/bookings/` | `{departure, name, email, phone, seats, message}`; 5 per hour per IP; honeypot `website` |
+
 ## Email
 Each contact or reserve request emails the team (`TEAM_EMAILS`) and confirms to the visitor.
 Set the `EMAIL_*` values from `.env.example`. Without `EMAIL_HOST`, emails are only printed in the terminal.

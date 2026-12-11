@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -134,6 +135,57 @@ class RouteShape(models.Model):
 
     def path(self):
         return BASE_PATH + [point for points in self.extensions for point in points]
+
+
+class Departure(models.Model):
+    """A date on which an adventure can be booked."""
+
+    trail = models.ForeignKey(Trail, on_delete=models.CASCADE, related_name="departures", verbose_name="Adventure")
+    date = models.DateField()
+    start_time = models.TimeField(null=True, blank=True)
+    seats = models.PositiveIntegerField(validators=[MinValueValidator(1)], help_text="How many people can come.")
+    is_open = models.BooleanField("Open for booking", default=True)
+
+    class Meta:
+        ordering = ["date", "start_time"]
+        verbose_name = "trip date"
+
+    def seats_booked(self):
+        """Pending bookings hold their seats until the team cancels them."""
+        if not self.pk:
+            return 0
+        return self.bookings.exclude(status=Booking.CANCELLED).aggregate(n=models.Sum("seats"))["n"] or 0
+
+    def seats_left(self):
+        return max(self.seats - self.seats_booked(), 0)
+
+    def clean(self):
+        if self.seats is not None and self.seats < self.seats_booked():
+            raise ValidationError({"seats": f"{self.seats_booked()} seats are already booked."})
+
+    def __str__(self):
+        return f"{self.trail}, {self.date:%d %b %Y}"
+
+
+class Booking(models.Model):
+    PENDING, CONFIRMED, CANCELLED = "pending", "confirmed", "cancelled"
+    STATUSES = [(PENDING, "Pending"), (CONFIRMED, "Confirmed"), (CANCELLED, "Cancelled")]
+
+    # PROTECT: a date people have booked cannot be deleted by accident
+    departure = models.ForeignKey(Departure, on_delete=models.PROTECT, related_name="bookings", verbose_name="Trip date")
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=20)
+    seats = models.PositiveIntegerField("People", validators=[MinValueValidator(1)])
+    message = models.TextField(blank=True, max_length=1000)
+    status = models.CharField(max_length=10, choices=STATUSES, default=PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name}: {self.departure}"
 
 
 class Inquiry(models.Model):

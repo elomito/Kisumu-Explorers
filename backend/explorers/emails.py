@@ -39,3 +39,41 @@ def send_inquiry_emails(inquiry):
         to=[inquiry.email],
         reply_to=settings.TEAM_EMAILS[:1],
     ))
+
+
+def booking_summary(booking):
+    departure = booking.departure
+    time = f" at {departure.start_time:%H:%M}" if departure.start_time else ""
+    return f"{departure.trail.title}\nDate: {departure.date:%A %d %B %Y}{time}\nPeople: {booking.seats}\n"
+
+
+def send_booking_emails(booking):
+    title = booking.departure.trail.title
+    if settings.TEAM_EMAILS:
+        send(EmailMessage(
+            subject=one_line(f"New booking from {booking.name}: {title}"),
+            body=(
+                f"{booking_summary(booking)}\nName: {booking.name}\nEmail: {booking.email}\n"
+                f"Phone: {booking.phone}\n\n{booking.message}\n\nConfirm or cancel it in the admin.\n"
+            ),
+            to=settings.TEAM_EMAILS,
+            reply_to=[booking.email],
+        ))
+    send(EmailMessage(
+        subject=one_line(f"We got your booking request: {title}"),
+        body=(
+            f"{booking_summary(booking)}\nThis is not confirmed yet. Our team will contact you.\n"
+            "No payment has been taken.\n"
+        ),
+        to=[booking.email],
+        reply_to=settings.TEAM_EMAILS[:1],
+    ))
+
+
+def send_confirmation_email(booking):
+    send(EmailMessage(
+        subject=one_line(f"Booking confirmed: {booking.departure.trail.title}"),
+        body=f"{booking_summary(booking)}\nYour place is confirmed. See you there!\n",
+        to=[booking.email],
+        reply_to=settings.TEAM_EMAILS[:1],
+    ))
