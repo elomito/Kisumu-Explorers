@@ -17,7 +17,7 @@ The React app reads its content from the Django backend (`backend/`).
 | Discover page | `GET /api/trails/`; category filters come from the data |
 | Reserve button and contact form | `POST /api/inquiries/`; `trail` holds the adventure's slug |
 | About page photos | `GET /api/gallery/?featured=true`; static photos until three are featured |
-| Route illustration | `GET /api/visited/` |
+| Route on the home page | `GET /api/visited/`; the line is drawn by `Explore.jsx` and stops space themselves along it |
 
 ## Not connected
 

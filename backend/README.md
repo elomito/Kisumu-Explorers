@@ -23,7 +23,7 @@ Images go to `media/` locally. Set `CLOUDINARY_URL` in `.env` and they go to Clo
 |---|---|---|
 | GET | `/api/trails/` | `slug, title, subtitle, tag, category, categoryName, showOnHome, location, elevation, difficulty, duration, groupSize, price, priceLabel, rating, reviews, description, highlights[], image, thumbnail` |
 | GET | `/api/gallery/` | filters: `?featured=true` `?category=Hiking` `?trail=<slug>` |
-| GET | `/api/visited/` | ordered dots for the illustration: `name, order, date_visited, x, y` (x/y are % of the image) |
+| GET | `/api/visited/` | route stops in order: `name, order, date_visited, description, photo` |
 | POST | `/api/inquiries/` | body: `{name, email, groupSize, message, trail}` (`trail` is an optional trail slug); 5 per hour per IP; honeypot field `website` must stay empty |
 
 Only items with "Show on website" ticked are returned.
@@ -51,5 +51,4 @@ Start: `gunicorn config.wsgi`
 `DJANGO_DEBUG=True python manage.py test`
 
 ## Not done yet
-- Click-on-the-illustration helper for `VisitedLocation` x/y (admin currently takes the numbers).
 - Admin user groups (e.g. "Editors" without access to Users).

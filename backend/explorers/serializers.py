@@ -59,13 +59,11 @@ class GalleryPhotoSerializer(ImageMixin, serializers.ModelSerializer):
 
 
 class VisitedLocationSerializer(serializers.ModelSerializer):
-    x = serializers.DecimalField(source="x_percent", max_digits=5, decimal_places=2, coerce_to_string=False)
-    y = serializers.DecimalField(source="y_percent", max_digits=5, decimal_places=2, coerce_to_string=False)
     photo = serializers.SerializerMethodField()
 
     class Meta:
         model = VisitedLocation
-        fields = ["id", "name", "order", "date_visited", "description", "x", "y", "photo"]
+        fields = ["id", "name", "order", "date_visited", "description", "photo"]
 
     def get_photo(self, obj):
         if obj.photo_id:

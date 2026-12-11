@@ -91,13 +91,11 @@ class GalleryPhoto(Publishable):
 
 
 class VisitedLocation(Publishable):
-    """A dot on the 'Go places with us' illustration. x/y are percentages of the image."""
+    """A stop on the 'Go places with us' route. The website spaces stops along it in order."""
 
     name = models.CharField(max_length=120)
     date_visited = models.DateField(null=True, blank=True)
-    order = models.PositiveIntegerField(help_text="Position along the line: 1 is first, 2 second, ...")
-    x_percent = models.DecimalField("Across (%)", max_digits=5, decimal_places=2, help_text="0 = left edge, 100 = right edge")
-    y_percent = models.DecimalField("Down (%)", max_digits=5, decimal_places=2, help_text="0 = top edge, 100 = bottom edge")
+    order = models.PositiveIntegerField(help_text="Smaller numbers come first on the route.")
     description = models.CharField(max_length=240, blank=True)
     photo = models.ForeignKey(GalleryPhoto, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 

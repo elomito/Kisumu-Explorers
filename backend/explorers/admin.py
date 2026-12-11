@@ -106,9 +106,8 @@ class GalleryPhotoAdmin(PhotoPreviewMixin, ContentAdmin):
 
 @admin.register(VisitedLocation)
 class VisitedLocationAdmin(ContentAdmin):
-    list_display = ["order", "name", "date_visited", "x_percent", "y_percent", "is_published"]
-    list_display_links = ["name"]
-    list_editable = ["is_published"]
+    list_display = ["name", "order", "date_visited", "is_published"]
+    list_editable = ["order", "is_published"]
     ordering = ["order"]
 
 

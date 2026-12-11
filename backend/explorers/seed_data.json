@@ -147,39 +147,25 @@
   ],
   "visited": [
     {
-      "name": "zone01kisumu",
-      "x_percent": 20.6,
-      "y_percent": 81.9
+      "name": "zone01kisumu"
     },
     {
-      "name": "Kajulu Hills",
-      "x_percent": 32.4,
-      "y_percent": 69.0
+      "name": "Kajulu Hills"
     },
     {
-      "name": "Lake Victoria",
-      "x_percent": 41.6,
-      "y_percent": 54.2
+      "name": "Lake Victoria"
     },
     {
-      "name": "Airport",
-      "x_percent": 47.4,
-      "y_percent": 56.5
+      "name": "Airport"
     },
     {
-      "name": "Kit Mikayi",
-      "x_percent": 55.6,
-      "y_percent": 41.9
+      "name": "Kit Mikayi"
     },
     {
-      "name": "Impala Park",
-      "x_percent": 62.8,
-      "y_percent": 60.3
+      "name": "Impala Park"
     },
     {
-      "name": "Homabay",
-      "x_percent": 85.9,
-      "y_percent": 45.8
+      "name": "Homabay"
     }
   ]
 }
