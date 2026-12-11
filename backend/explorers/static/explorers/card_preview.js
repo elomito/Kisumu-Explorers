@@ -1,10 +1,9 @@
-/* Live preview of the website card while a Place or Trail is being edited.
+/* Live preview of the website card while a Trail is being edited.
  * The markup imitates PlacesSection.jsx and DiscoverPage.jsx; keep them in step. */
 document.addEventListener("DOMContentLoaded", () => {
   const image = document.querySelector("input[type=file][data-preview-card]");
   if (!image) return;
 
-  const kind = image.dataset.previewCard; // "place" or "trail"
   const form = image.closest("form");
   const field = (name) => form.querySelector(`[name="${name}"]`);
   const value = (name) => (field(name)?.value ?? "").trim();
@@ -18,9 +17,12 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const panel = el("aside", "card-preview");
-  const card = el("div", `card-preview__card card-preview__card--${kind}`);
+  const discover = el("div", "card-preview__card card-preview__card--trail");
+  const home = el("div", "card-preview__card card-preview__card--place");
+  const homeLabel = el("p", "card-preview__note", "Home page");
   const note = el("p", "card-preview__note");
-  panel.append(el("h2", "card-preview__heading", "Website preview"), card, note);
+  panel.append(el("h2", "card-preview__heading", "Website preview"),
+    el("p", "card-preview__note", "Discover page"), discover, homeLabel, home, note);
   form.append(panel);
   document.body.classList.add("has-card-preview");
 
@@ -37,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const category = select?.value ? select.selectedOptions[0].textContent : "Category";
     const body = el("div", "card-preview__overlay");
     body.append(
-      el("h3", "", value("name") || "Place name"),
+      el("h3", "", value("title") || "Adventure title"),
       el("p", "", value("description") ||
         "A wonderful place to be, I got lost here\nA wonderful place to be, I got lost here"),
       el("span", "card-preview__button", "Book to hike this place"),
@@ -70,7 +72,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function render() {
-    card.replaceChildren(...(kind === "place" ? placeCard() : trailCard()));
+    discover.replaceChildren(...trailCard());
+    home.replaceChildren(...placeCard());
+    home.hidden = homeLabel.hidden = !field("show_on_home")?.checked;
     note.textContent = field("is_published")?.checked
       ? "Visitors will see this after you save."
       : "Hidden: “Show on website” is not ticked.";

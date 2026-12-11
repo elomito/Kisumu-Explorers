@@ -8,7 +8,7 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from .models import (
-    Category, GalleryPhoto, Inquiry, Place, Trail, TrailHighlight, VisitedLocation,
+    Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation,
 )
 
 
@@ -35,8 +35,6 @@ class ContentAdmin(ModelAdmin):
 class CardPreviewMixin:
     """Shows the website card next to the form, updating while the team types."""
 
-    preview_card = None  # "place" or "trail"
-
     class Media:
         js = ["explorers/card_preview.js"]
         css = {"all": ["explorers/card_preview.css"]}
@@ -45,7 +43,7 @@ class CardPreviewMixin:
         form = super().get_form(request, obj, **kwargs)
         # The script finds the image input by these attributes
         attrs = form.base_fields["image"].widget.attrs
-        attrs["data-preview-card"] = self.preview_card
+        attrs["data-preview-card"] = "trail"
         attrs["data-current-url"] = obj.image.url if obj and obj.image else ""
         return form
 
@@ -69,15 +67,6 @@ class CategoryAdmin(ContentAdmin):
     search_fields = ["name"]
 
 
-@admin.register(Place)
-class PlaceAdmin(CardPreviewMixin, PhotoPreviewMixin, ContentAdmin):
-    preview_card = "place"
-    list_display = ["name", "category", "trail", "photo", "order", "is_published"]
-    list_editable = ["order", "is_published"]
-    list_filter = ["category", "is_published"]
-    search_fields = ["name", "description"]
-
-
 class HighlightInline(TabularInline):
     model = TrailHighlight
     extra = 3
@@ -85,9 +74,8 @@ class HighlightInline(TabularInline):
 
 
 @admin.register(Trail)
-class TrailAdmin(CardPreviewMixin, ContentAdmin):
-    preview_card = "trail"
-    list_display = ["title", "category", "location", "price", "order", "show_on_home", "is_published"]
+class TrailAdmin(CardPreviewMixin, PhotoPreviewMixin, ContentAdmin):
+    list_display = ["title", "photo", "category", "location", "price", "order", "show_on_home", "is_published"]
     list_editable = ["order", "show_on_home", "is_published"]
     list_filter = ["show_on_home", "category", "is_published"]
     search_fields = ["title", "location"]
@@ -97,9 +85,9 @@ class TrailAdmin(CardPreviewMixin, ContentAdmin):
 
 @admin.register(GalleryPhoto)
 class GalleryPhotoAdmin(PhotoPreviewMixin, ContentAdmin):
-    list_display = ["photo", "caption", "category", "place", "is_featured", "is_published", "order"]
+    list_display = ["photo", "caption", "category", "trail", "is_featured", "is_published", "order"]
     list_editable = ["is_featured", "is_published", "order"]
-    list_filter = ["is_featured", "is_published", "category", "place"]
+    list_filter = ["is_featured", "is_published", "category", "trail"]
     search_fields = ["caption"]
     actions = ["publish", "hide", "feature"]
 

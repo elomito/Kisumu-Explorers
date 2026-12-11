@@ -59,7 +59,6 @@ UNFOLD = {
         "navigation": [
             section(
                 "Website content",
-                link("Places", "landscape", "explorers_place"),
                 link("Trails", "hiking", "explorers_trail"),
                 link("Photo gallery", "photo_library", "explorers_galleryphoto"),
                 link("Places we've been", "route", "explorers_visitedlocation"),

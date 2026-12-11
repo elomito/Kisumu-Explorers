@@ -2,9 +2,9 @@ from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
-from .models import GalleryPhoto, Inquiry, Place, Trail, VisitedLocation
+from .models import GalleryPhoto, Inquiry, Trail, VisitedLocation
 from .serializers import (
-    GalleryPhotoSerializer, InquirySerializer, PlaceSerializer,
+    GalleryPhotoSerializer, InquirySerializer,
     TrailSerializer, VisitedLocationSerializer,
 )
 
@@ -18,14 +18,6 @@ class PublishedViewSet(viewsets.ReadOnlyModelViewSet):
         return self.model.objects.published()
 
 
-class PlaceViewSet(PublishedViewSet):
-    model = Place
-    serializer_class = PlaceSerializer
-
-    def get_queryset(self):
-        return super().get_queryset().select_related("category", "trail")
-
-
 class TrailViewSet(PublishedViewSet):
     model = Trail
     serializer_class = TrailSerializer
@@ -35,20 +27,20 @@ class TrailViewSet(PublishedViewSet):
 
 
 class GalleryPhotoViewSet(PublishedViewSet):
-    """Filters: ?featured=true  ?category=Hiking  ?place=<place id>"""
+    """Filters: ?featured=true  ?category=Hiking  ?trail=<trail slug>"""
 
     model = GalleryPhoto
     serializer_class = GalleryPhotoSerializer
 
     def get_queryset(self):
-        qs = super().get_queryset().select_related("category", "place")
+        qs = super().get_queryset().select_related("category", "trail")
         params = self.request.query_params
         if params.get("featured") == "true":
             qs = qs.filter(is_featured=True)
         if params.get("category"):
             qs = qs.filter(category__name__iexact=params["category"])
-        if params.get("place"):
-            qs = qs.filter(place_id=params["place"])
+        if params.get("trail"):
+            qs = qs.filter(trail__slug=params["trail"])
         return qs
 
 

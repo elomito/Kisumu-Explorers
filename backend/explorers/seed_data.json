@@ -145,44 +145,6 @@
       "show_on_home": true
     }
   ],
-  "places": [
-    {
-      "name": "Kajulu Hills",
-      "category": "Hiking",
-      "image": "images/kajulu hills.JPG",
-      "trail": "kajulu-hills"
-    },
-    {
-      "name": "Kit Mikayi",
-      "category": "Hiking",
-      "image": "images/place 1.png",
-      "trail": "kit-mikayi"
-    },
-    {
-      "name": "Lake Victoria",
-      "category": "Boat Riding",
-      "image": "images/lake victoria.jpg",
-      "trail": "lake-victoria"
-    },
-    {
-      "name": "Kanyimon",
-      "category": "sky-cycling",
-      "image": "images/sky-cycling.JPG",
-      "trail": "kanyimon"
-    },
-    {
-      "name": "Riat Hills",
-      "category": "Camping",
-      "image": "images/camping.jpg",
-      "trail": "riat-hills"
-    },
-    {
-      "name": "Show Ground",
-      "category": "Team building",
-      "image": "images/team-building.jpg",
-      "trail": "show-ground"
-    }
-  ],
   "visited": [
     {
       "name": "zone01kisumu",

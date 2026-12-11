@@ -29,24 +29,6 @@ class Category(models.Model):
         return self.name
 
 
-class Place(Publishable):
-    name = models.CharField(max_length=120)
-    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="places")
-    image = models.ImageField(upload_to="places/")
-    trail = models.ForeignKey(
-        "Trail", null=True, blank=True, on_delete=models.SET_NULL, related_name="places",
-        help_text="The adventure opened by this place's booking button.",
-    )
-    description = models.TextField(blank=True, help_text="Shown when someone opens the place card.")
-    order = models.PositiveIntegerField("Display order", default=0, help_text="Smaller numbers show first.")
-
-    class Meta:
-        ordering = ["order", "name"]
-
-    def __str__(self):
-        return self.name
-
-
 class Trail(Publishable):
     title = models.CharField(max_length=160)
     slug = models.SlugField(max_length=180, unique=True, blank=True, help_text="Leave empty to create it from the title.")
@@ -95,8 +77,7 @@ class GalleryPhoto(Publishable):
     image = models.ImageField(upload_to="gallery/")
     caption = models.CharField(max_length=200, blank=True)
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="photos")
-    place = models.ForeignKey(Place, null=True, blank=True, on_delete=models.SET_NULL, related_name="place_photos")
-    trail = models.ForeignKey("Trail", null=True, blank=True, on_delete=models.SET_NULL, related_name="photos")
+    trail = models.ForeignKey(Trail, null=True, blank=True, on_delete=models.SET_NULL, related_name="photos")
     is_featured = models.BooleanField("Featured", default=False, help_text="Show on the homepage / about page.")
     is_published = models.BooleanField("Show on website", default=True, help_text="Untick to hide without deleting.")
     order = models.PositiveIntegerField("Display order", default=0)

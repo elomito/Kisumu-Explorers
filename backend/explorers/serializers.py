@@ -1,7 +1,7 @@
 from django.utils.text import slugify
 from rest_framework import serializers
 
-from .models import GalleryPhoto, Inquiry, Place, Trail, VisitedLocation
+from .models import GalleryPhoto, Inquiry, Trail, VisitedLocation
 
 
 def image_urls(request, image):
@@ -28,20 +28,6 @@ class ImageMixin(serializers.Serializer):
         return image_urls(self.context.get("request"), obj.image)[1]
 
 
-class PlaceSerializer(ImageMixin, serializers.ModelSerializer):
-    category = serializers.CharField(source="category.name")
-    trailSlug = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Place
-        fields = ["id", "name", "category", "description", "image", "thumbnail", "trailSlug"]
-
-    def get_trailSlug(self, obj):
-        if obj.trail and obj.trail.is_published:
-            return obj.trail.slug
-        return None
-
-
 class TrailSerializer(ImageMixin, serializers.ModelSerializer):
     groupSize = serializers.CharField(source="group_size")
     priceLabel = serializers.CharField(source="price_label")
@@ -64,12 +50,12 @@ class TrailSerializer(ImageMixin, serializers.ModelSerializer):
 
 class GalleryPhotoSerializer(ImageMixin, serializers.ModelSerializer):
     category = serializers.CharField(source="category.name", default=None)
-    place = serializers.CharField(source="place.name", default=None)
+    trail = serializers.CharField(source="trail.slug", default=None)
     featured = serializers.BooleanField(source="is_featured")
 
     class Meta:
         model = GalleryPhoto
-        fields = ["id", "caption", "category", "place", "featured", "image", "thumbnail"]
+        fields = ["id", "caption", "category", "trail", "featured", "image", "thumbnail"]
 
 
 class VisitedLocationSerializer(serializers.ModelSerializer):

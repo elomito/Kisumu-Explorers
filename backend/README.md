@@ -1,7 +1,7 @@
 # Kisumu Explorers – Backend (Django + DRF)
 
 One backend, two faces:
-- **Admin site** at `/team-portal/` (change with `ADMIN_URL` in `.env`) – for the team (add places, trails, photos, read inquiries).
+- **Admin site** at `/team-portal/` (change with `ADMIN_URL` in `.env`) – for the team (add trails, photos, read inquiries).
 - **Public JSON API** at `/api/` – read by the React site.
 
 ## Run locally
@@ -21,9 +21,8 @@ Images go to `media/` locally. Set `CLOUDINARY_URL` in `.env` and they go to Clo
 ## Endpoints
 | Method | URL | Notes |
 |---|---|---|
-| GET | `/api/places/` | published places: `id, name, category, description, image, thumbnail, trailSlug` |
-| GET | `/api/trails/` | `slug, title, subtitle, tag, category, location, elevation, difficulty, duration, groupSize, price, priceLabel, rating, reviews, description, highlights[], image, thumbnail` |
-| GET | `/api/gallery/` | filters: `?featured=true` `?category=Hiking` `?place=<id>` |
+| GET | `/api/trails/` | `slug, title, subtitle, tag, category, categoryName, showOnHome, location, elevation, difficulty, duration, groupSize, price, priceLabel, rating, reviews, description, highlights[], image, thumbnail` |
+| GET | `/api/gallery/` | filters: `?featured=true` `?category=Hiking` `?trail=<slug>` |
 | GET | `/api/visited/` | ordered dots for the illustration: `name, order, date_visited, x, y` (x/y are % of the image) |
 | POST | `/api/inquiries/` | body: `{name, email, groupSize, message, trail}` (`trail` is an optional trail slug); 5 per hour per IP; honeypot field `website` must stay empty |
 
@@ -32,7 +31,7 @@ Only items with "Show on website" ticked are returned.
 ## Frontend wiring
 ```js
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
-const places = await (await fetch(`${API}/places/`)).json();
+const trails = await (await fetch(`${API}/trails/`)).json();
 
 // ContactDrawer submit:
 await fetch(`${API}/inquiries/`, {

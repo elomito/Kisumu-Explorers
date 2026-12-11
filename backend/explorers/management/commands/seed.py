@@ -1,4 +1,4 @@
-"""Load the starting places, adventures and route stops from explorers/seed_data.json.
+"""Load the starting adventures and route stops from explorers/seed_data.json.
 
 Safe to run again: rows that already exist are left as they are.
 
@@ -12,13 +12,13 @@ from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
-from explorers.models import Category, Place, Trail, TrailHighlight, VisitedLocation
+from explorers.models import Category, Trail, TrailHighlight, VisitedLocation
 
 DATA_FILE = Path(__file__).resolve().parents[2] / "seed_data.json"
 
 
 class Command(BaseCommand):
-    help = "Load the starting places, adventures and route stops."
+    help = "Load the starting adventures and route stops."
 
     def add_arguments(self, parser):
         parser.add_argument("--images-dir", help="Path to the frontend 'public' folder (to upload images).")
@@ -26,13 +26,11 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         self.images_dir = Path(opts["images_dir"]) if opts.get("images_dir") else None
         data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-        trails = self.seed_trails(data["trails"])
-        self.seed_places(data["places"], trails)
+        self.seed_trails(data["trails"])
         self.seed_visited(data["visited"])
         self.stdout.write(self.style.SUCCESS("Seed complete."))
 
     def seed_trails(self, rows):
-        trails = {}
         for order, row in enumerate(rows, start=1):
             image, highlights = row.pop("image"), row.pop("highlights")
             fields = {**row, "category": self.category(row["category"]), "order": order}
@@ -40,19 +38,6 @@ class Command(BaseCommand):
             if created:
                 TrailHighlight.objects.bulk_create(TrailHighlight(trail=trail, text=t) for t in highlights)
                 self.attach_image(trail, image)
-            trails[trail.slug] = trail
-        return trails
-
-    def seed_places(self, rows, trails):
-        for order, row in enumerate(rows, start=1):
-            place, created = Place.objects.get_or_create(
-                name=row["name"], defaults={"category": self.category(row["category"]), "order": order}
-            )
-            if created:
-                self.attach_image(place, row["image"])
-            if place.trail is None:
-                place.trail = trails[row["trail"]]
-                place.save(update_fields=["trail"])
 
     def seed_visited(self, rows):
         for order, row in enumerate(rows, start=1):

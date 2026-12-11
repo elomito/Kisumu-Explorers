@@ -9,7 +9,7 @@ from PIL import Image
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
-from .models import Category, GalleryPhoto, Inquiry, Place, Trail, TrailHighlight, VisitedLocation
+from .models import Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation
 
 
 def fake_image(name="t.jpg"):
@@ -24,12 +24,12 @@ class ApiTests(APITestCase):
         cache.clear()
         self.cat = Category.objects.create(name="Hiking")
 
-    def test_only_published_places(self):
-        Place.objects.create(name="A", category=self.cat, image=fake_image(), is_published=True)
-        Place.objects.create(name="B", category=self.cat, image=fake_image(), is_published=False)
-        data = self.client.get("/api/places/").json()
-        self.assertEqual([p["name"] for p in data], ["A"])
-        self.assertEqual(data[0]["category"], "Hiking")
+    def test_trail_card_fields(self):
+        Trail.objects.create(title="A", category=self.cat, location="L", image=fake_image(), show_on_home=True)
+        Trail.objects.create(title="B", category=self.cat, location="L", is_published=False)
+        data = self.client.get("/api/trails/").json()
+        self.assertEqual([t["title"] for t in data], ["A"])
+        self.assertEqual((data[0]["categoryName"], data[0]["showOnHome"]), ("Hiking", True))
         self.assertTrue(data[0]["image"].startswith("http"))
 
     def test_trail_shape_matches_frontend(self):
@@ -39,21 +39,16 @@ class ApiTests(APITestCase):
         self.assertEqual(d["groupSize"], "Max 8")
         self.assertEqual(d["highlights"], ["Guide"])
 
-    def test_trail_slug_is_unique_and_places_link_to_it(self):
+    def test_trail_slug_is_unique(self):
         first = Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L")
         second = Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L")
         self.assertEqual([first.slug, second.slug], ["kit-mikayi", "kit-mikayi-2"])
-        Place.objects.create(name="A", category=self.cat, image=fake_image(), trail=first)
-        self.assertEqual(self.client.get("/api/places/").json()[0]["trailSlug"], "kit-mikayi")
-        first.is_published = False
-        first.save()
-        self.assertIsNone(self.client.get("/api/places/").json()[0]["trailSlug"])
 
     def test_seed_can_run_twice(self):
         call_command("seed", stdout=io.StringIO())
         call_command("seed", stdout=io.StringIO())
         self.assertEqual(Trail.objects.count(), 6)
-        self.assertEqual(Place.objects.get(name="Riat Hills").trail.slug, "riat-hills")
+        self.assertEqual(Trail.objects.filter(show_on_home=True).count(), 6)
 
     def test_trail_category_is_normalised(self):
         Trail.objects.create(title="T", category=Category.objects.create(name="Boat Riding"), location="L")
@@ -97,26 +92,24 @@ class ApiTests(APITestCase):
         self.assertEqual(r.status_code, 429)
 
     def test_api_is_read_only(self):
-        self.assertEqual(self.client.post("/api/places/", {}, format="json").status_code, 405)
+        self.assertEqual(self.client.post("/api/trails/", {}, format="json").status_code, 405)
 
     def test_admin_pages_load(self):
         self.client.force_login(User.objects.create_superuser("boss", "b@x.com", "pw"))
-        Place.objects.create(name="A", category=self.cat, image=fake_image())
+        trail = Trail.objects.create(title="A", category=self.cat, location="L")
         GalleryPhoto.objects.create(image=fake_image())
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
-        for model in ["category", "place", "trail", "galleryphoto", "visitedlocation", "inquiry"]:
+        for model in ["category", "trail", "galleryphoto", "visitedlocation", "inquiry"]:
             url = reverse(f"admin:explorers_{model}_changelist")
             self.assertEqual(self.client.get(url).status_code, 200, model)
-        place = Place.objects.get()
-        edit_url = reverse("admin:explorers_place_change", args=[place.pk])
-        self.assertContains(self.client.get(reverse("admin:explorers_place_changelist")), f'href="{edit_url}" class=')
+        edit_url = reverse("admin:explorers_trail_change", args=[trail.pk])
+        self.assertContains(self.client.get(reverse("admin:explorers_trail_changelist")), f'href="{edit_url}" class=')
 
     def test_card_preview_is_wired_into_forms(self):
         self.client.force_login(User.objects.create_superuser("boss", "b@x.com", "pw"))
-        for model in ["place", "trail"]:
-            page = self.client.get(reverse(f"admin:explorers_{model}_add"))
-            self.assertContains(page, f'data-preview-card="{model}"')
-            self.assertContains(page, "explorers/card_preview.js")
+        page = self.client.get(reverse("admin:explorers_trail_add"))
+        self.assertContains(page, 'data-preview-card="trail"')
+        self.assertContains(page, "explorers/card_preview.js")
 
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
