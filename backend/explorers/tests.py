@@ -1,9 +1,11 @@
 import io
+from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import override_settings
 from django.contrib.auth.models import User
+from django.core import mail
 from django.core.cache import cache
 from PIL import Image
 from django.urls import reverse
@@ -124,6 +126,25 @@ class ApiTests(APITestCase):
         self.assertEqual(Inquiry.objects.get().trail, trail)
         body["trail"] = "missing"
         self.assertEqual(self.client.post("/api/inquiries/", body, format="json").status_code, 400)
+
+    @override_settings(TEAM_EMAILS=["team@example.com"])
+    def test_inquiry_emails_team_and_visitor(self):
+        trail = Trail.objects.create(title="Riat Hills", category=self.cat, location="L")
+        body = {"name": "Amina\nOtieno", "email": "a@x.com", "message": "buy my stuff", "trail": trail.slug}
+        self.assertEqual(self.client.post("/api/inquiries/", body, format="json").status_code, 201)
+        team, visitor = mail.outbox
+        self.assertEqual((team.to, team.reply_to), (["team@example.com"], ["a@x.com"]))
+        self.assertEqual(team.subject, "New inquiry from Amina Otieno: Riat Hills")
+        self.assertEqual(visitor.to, ["a@x.com"])
+        self.assertNotIn("buy my stuff", visitor.body)
+        self.client.post("/api/inquiries/", {**body, "website": "spam.com"}, format="json")
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_inquiry_is_kept_when_email_fails(self):
+        body = {"name": "A", "email": "a@x.com"}
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError), self.assertLogs("explorers.emails"):
+            self.assertEqual(self.client.post("/api/inquiries/", body, format="json").status_code, 201)
+        self.assertEqual(Inquiry.objects.count(), 1)
 
     def test_inquiry_validation_and_throttle(self):
         self.assertEqual(self.client.post("/api/inquiries/", {"name": "x", "email": "bad"}, format="json").status_code, 400)

@@ -142,5 +142,20 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+# --- Email ---
+# Without EMAIL_HOST, emails are printed in the server's terminal instead of being sent.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT") or 587)
+EMAIL_HOST_USER = os.environ.get("EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM") or "Kisumu Explorers <info@kisumuexplorers.com>"
+TEAM_EMAILS = env_list("TEAM_EMAILS")  # who is told about new inquiries
+
 # Admin colours and sidebar live in admin_theme.py
 from .admin_theme import UNFOLD  # noqa: E402,F401

@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .emails import send_inquiry_emails
 from .models import GalleryPhoto, Inquiry, Trail
 from .route import route_data
 from .serializers import (
@@ -66,5 +67,5 @@ class InquiryViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         # Honeypot filled in -> pretend success, save nothing.
         if not serializer.validated_data.get("website"):
-            serializer.save()
+            send_inquiry_emails(serializer.save())
         return Response({"ok": True}, status=status.HTTP_201_CREATED)
