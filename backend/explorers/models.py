@@ -2,6 +2,22 @@ from django.db import models
 from django.utils.text import slugify
 
 
+class PublishableQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(is_published=True)
+
+
+class Publishable(models.Model):
+    """Anything the team can show or hide on the website."""
+
+    is_published = models.BooleanField("Show on website", default=True)
+
+    objects = PublishableQuerySet.as_manager()
+
+    class Meta:
+        abstract = True
+
+
 class Category(models.Model):
     name = models.CharField(max_length=60, unique=True, help_text="e.g. Hiking, Camping, Boat Riding")
 
@@ -13,7 +29,7 @@ class Category(models.Model):
         return self.name
 
 
-class Place(models.Model):
+class Place(Publishable):
     name = models.CharField(max_length=120)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="places")
     image = models.ImageField(upload_to="places/")
@@ -22,7 +38,6 @@ class Place(models.Model):
         help_text="The adventure opened by this place's booking button.",
     )
     description = models.TextField(blank=True, help_text="Shown when someone opens the place card.")
-    is_published = models.BooleanField("Show on website", default=True)
     order = models.PositiveIntegerField("Display order", default=0, help_text="Smaller numbers show first.")
 
     class Meta:
@@ -32,7 +47,7 @@ class Place(models.Model):
         return self.name
 
 
-class Trail(models.Model):
+class Trail(Publishable):
     title = models.CharField(max_length=160)
     slug = models.SlugField(max_length=180, unique=True, blank=True, help_text="Leave empty to create it from the title.")
     subtitle = models.CharField(max_length=80, blank=True, help_text='e.g. "Hiking Trail"')
@@ -49,7 +64,6 @@ class Trail(models.Model):
     reviews = models.PositiveIntegerField(default=0)
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="trails/", blank=True)
-    is_published = models.BooleanField("Show on website", default=True)
     order = models.PositiveIntegerField("Display order", default=0)
 
     class Meta:
@@ -76,7 +90,7 @@ class TrailHighlight(models.Model):
         return self.text
 
 
-class GalleryPhoto(models.Model):
+class GalleryPhoto(Publishable):
     image = models.ImageField(upload_to="gallery/")
     caption = models.CharField(max_length=200, blank=True)
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="photos")
@@ -93,7 +107,7 @@ class GalleryPhoto(models.Model):
         return self.caption or f"Photo {self.pk}"
 
 
-class VisitedLocation(models.Model):
+class VisitedLocation(Publishable):
     """A dot on the 'Go places with us' illustration. x/y are percentages of the image."""
 
     name = models.CharField(max_length=120)
@@ -103,7 +117,6 @@ class VisitedLocation(models.Model):
     y_percent = models.DecimalField("Down (%)", max_digits=5, decimal_places=2, help_text="0 = top edge, 100 = bottom edge")
     description = models.CharField(max_length=240, blank=True)
     photo = models.ForeignKey(GalleryPhoto, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
-    is_published = models.BooleanField("Show on website", default=True)
 
     class Meta:
         ordering = ["order"]

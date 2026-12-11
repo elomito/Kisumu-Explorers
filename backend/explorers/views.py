@@ -9,27 +9,39 @@ from .serializers import (
 )
 
 
-class PlaceViewSet(viewsets.ReadOnlyModelViewSet):
+class PublishedViewSet(viewsets.ReadOnlyModelViewSet):
+    """Read-only list and detail of everything ticked "Show on website"."""
+
+    model = None
+
+    def get_queryset(self):
+        return self.model.objects.published()
+
+
+class PlaceViewSet(PublishedViewSet):
+    model = Place
     serializer_class = PlaceSerializer
 
     def get_queryset(self):
-        return Place.objects.filter(is_published=True).select_related("category", "trail")
+        return super().get_queryset().select_related("category", "trail")
 
 
-class TrailViewSet(viewsets.ReadOnlyModelViewSet):
+class TrailViewSet(PublishedViewSet):
+    model = Trail
     serializer_class = TrailSerializer
 
     def get_queryset(self):
-        return Trail.objects.filter(is_published=True).prefetch_related("highlights")
+        return super().get_queryset().prefetch_related("highlights")
 
 
-class GalleryPhotoViewSet(viewsets.ReadOnlyModelViewSet):
+class GalleryPhotoViewSet(PublishedViewSet):
     """Filters: ?featured=true  ?category=Hiking  ?place=<place id>"""
 
+    model = GalleryPhoto
     serializer_class = GalleryPhotoSerializer
 
     def get_queryset(self):
-        qs = GalleryPhoto.objects.filter(is_published=True).select_related("category", "place")
+        qs = super().get_queryset().select_related("category", "place")
         params = self.request.query_params
         if params.get("featured") == "true":
             qs = qs.filter(is_featured=True)
@@ -40,11 +52,12 @@ class GalleryPhotoViewSet(viewsets.ReadOnlyModelViewSet):
         return qs
 
 
-class VisitedLocationViewSet(viewsets.ReadOnlyModelViewSet):
+class VisitedLocationViewSet(PublishedViewSet):
+    model = VisitedLocation
     serializer_class = VisitedLocationSerializer
 
     def get_queryset(self):
-        return VisitedLocation.objects.filter(is_published=True).select_related("photo")
+        return super().get_queryset().select_related("photo")
 
 
 class InquiryViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
@@ -57,7 +70,6 @@ class InquiryViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         # Honeypot filled in -> pretend success, save nothing.
-        if serializer.validated_data.get("website"):
-            return Response({"ok": True}, status=status.HTTP_201_CREATED)
-        serializer.save()
+        if not serializer.validated_data.get("website"):
+            serializer.save()
         return Response({"ok": True}, status=status.HTTP_201_CREATED)

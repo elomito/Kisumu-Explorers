@@ -89,7 +89,7 @@ class VisitedLocationSerializer(serializers.ModelSerializer):
 class InquirySerializer(serializers.ModelSerializer):
     groupSize = serializers.CharField(source="group_size", required=False, allow_blank=True)
     trail = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Trail.objects.filter(is_published=True),
+        slug_field="slug", queryset=Trail.objects.published(),
         required=False, allow_null=True,
     )
     # Honeypot: real people never see/fill this. Bots usually do.
