@@ -1,9 +1,10 @@
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 
 export class ApiError extends Error {
-  constructor(status) {
+  constructor(status, details) {
     super(`Request failed: ${status}`);
     this.status = status;
+    this.details = details; // field errors from the backend, if any
   }
 }
 
@@ -19,6 +20,6 @@ export async function postJSON(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new ApiError(res.status);
+  if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null));
   return res.json();
 }

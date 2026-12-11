@@ -15,12 +15,13 @@ The React app reads its content from the Django backend (`backend/`).
 |---|---|
 | Home page cards | `GET /api/trails/`; the ones with `showOnHome` |
 | Discover page | `GET /api/trails/`; category filters come from the data |
-| Reserve button and contact form | `POST /api/inquiries/`; `trail` holds the adventure's slug |
+| Trail page (`#trail/<slug>`) | `GET /api/trails/<slug>/` and `POST /api/bookings/` |
+| Contact form | `POST /api/inquiries/`; `trail` holds the adventure's slug |
 | About page photos | `GET /api/gallery/?featured=true`; static photos until three are featured |
 | Route on the home page | `GET /api/route/`; the line and stops are both set by clicking in the admin |
 
 ## Not connected
 
-- Online booking and M-Pesa payment (see `booking-payments-implementation.md`). That spec describes a separate Node server, and `vite.config.js` proxies `/api` to port 4000. Agree on how this fits with Django before building it.
+- M-Pesa payment (see `booking-payments-implementation.md`). That spec describes a separate Node server, and `vite.config.js` proxies `/api` to port 4000. Agree on how this fits with Django before building it.
 - `TrailExplorerModal.jsx` is no longer used by the app and still holds hardcoded data.
 - The contact phone number `+254 700 000 000` is a placeholder.

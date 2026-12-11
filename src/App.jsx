@@ -10,10 +10,11 @@ import Explore from "./components/Explore";
 import AboutPage from "./components/AboutPage";
 import DiscoverPage from "./components/DiscoverPage";
 import PrivacyPolicyPage from "./components/PrivacyPolicyPage";
+import TrailPage from "./components/TrailPage";
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState("home");
-  const [discoverTrailId, setDiscoverTrailId] = useState(null);
+  const [trailSlug, setTrailSlug] = useState("");
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [contactTrail, setContactTrail] = useState(null);
   const [activeFeature, setActiveFeature] = useState({
@@ -25,7 +26,10 @@ export default function App() {
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash;
-      if (hash === "#about") {
+      if (hash.startsWith("#trail/")) {
+        setTrailSlug(hash.slice("#trail/".length));
+        setCurrentPage("trail");
+      } else if (hash === "#about") {
         setCurrentPage("about");
       } else if (hash === "#discover") {
         setCurrentPage("discover");
@@ -49,9 +53,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleOpenDiscover = (trailId = null) => {
-    setDiscoverTrailId(trailId);
-    handleNavigate("discover");
+  // Each adventure has its own address, e.g. #trail/kit-mikayi, so it can be shared
+  const openTrail = (slug) => {
+    if (!slug) return handleNavigate("discover");
+    window.location.hash = `#trail/${slug}`;
+    window.scrollTo({ top: 0 });
   };
 
   // Pass a trail when the visitor is reserving it, nothing for a general question
@@ -70,7 +76,7 @@ export default function App() {
       <Navbar
         currentPage={currentPage}
         onNavigate={handleNavigate}
-        onOpenDiscover={() => handleOpenDiscover()}
+        onOpenDiscover={() => handleNavigate("discover")}
         onOpenContact={() => openContact()}
       />
 
@@ -79,28 +85,32 @@ export default function App() {
         {currentPage === "about" ? (
           <AboutPage
             onNavigate={handleNavigate}
-            onOpenExplore={() => handleOpenDiscover()}
+            onOpenExplore={() => handleNavigate("discover")}
             onOpenContact={() => openContact()}
           />
         ) : currentPage === "discover" ? (
-          <DiscoverPage
-            initialTrailId={discoverTrailId}
-            onOpenContact={openContact}
+          <DiscoverPage onOpenTrail={openTrail} />
+        ) : currentPage === "trail" ? (
+          <TrailPage
+            key={trailSlug}
+            slug={trailSlug}
+            onBack={() => handleNavigate("discover")}
+            onAsk={openContact}
           />
         ) : currentPage === "privacy" ? (
           <PrivacyPolicyPage />
         ) : (
           <>
             <Hero
-              onExploreClick={() => handleOpenDiscover()}
+              onExploreClick={() => handleNavigate("discover")}
               onFeatureClick={handleFeatureClick}
             />
 
-            <AdventureShowcase onDiscoverClick={() => handleOpenDiscover()} />
+            <AdventureShowcase onDiscoverClick={() => handleNavigate("discover")} />
 
             <PlacesSection
-              onSeeMore={() => handleOpenDiscover()}
-              onBookPlace={(trailId) => handleOpenDiscover(trailId)}
+              onSeeMore={() => handleNavigate("discover")}
+              onBookPlace={openTrail}
             />
             <Explore />
           </>
@@ -124,7 +134,7 @@ export default function App() {
         onClose={() => setActiveFeature((prev) => ({ ...prev, isOpen: false }))}
         title={activeFeature.title}
         description={activeFeature.description}
-        onExplore={() => handleOpenDiscover()}
+        onExplore={() => handleNavigate("discover")}
       />
     </div>
   );

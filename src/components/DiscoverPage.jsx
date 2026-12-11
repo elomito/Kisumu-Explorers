@@ -1,13 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   Check,
   Shield,
   Search,
   X,
-  SlidersHorizontal,
 } from "lucide-react";
-import { Button } from "./ui/button";
 import { useApiList } from "../lib/useApi";
 
 // "boat-riding" -> "Boat Riding"
@@ -19,15 +17,11 @@ function categoryLabel(slug) {
 }
 
 /* Card */
-function TrailCard({ trail, highlighted, onReserve }) {
+function TrailCard({ trail, onOpen }) {
   return (
     <article
-      id={`trail-${trail.id}`}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white transition-all duration-300 cursor-pointer
-        ${highlighted
-          ? "ring-2 ring-[#332d1b] shadow-xl"
-          : "shadow-sm hover:shadow-xl"
-        }`}
+      onClick={() => onOpen(trail.slug)}
+      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer"
     >
       {/* Image */}
       <div className="relative h-56 sm:h-64 overflow-hidden">
@@ -54,10 +48,10 @@ function TrailCard({ trail, highlighted, onReserve }) {
         {/* hover CTA overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/30">
           <button
-            onClick={() => onReserve(trail)}
+            onClick={() => onOpen(trail.slug)}
             className="flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#332d1b] shadow-lg hover:bg-[#f5f1e8] transition-colors"
           >
-            Reserve <ArrowRight className="w-4 h-4" />
+            Book <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -86,10 +80,10 @@ function TrailCard({ trail, highlighted, onReserve }) {
             <p className="text-[10px] text-[#9e9685]">{trail.priceLabel}</p>
           </div>
           <button
-            onClick={() => onReserve(trail)}
+            onClick={() => onOpen(trail.slug)}
             className="rounded-full bg-[#332d1b] hover:bg-[#242013] text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
           >
-            Reserve <ArrowRight className="w-3.5 h-3.5" />
+            Book <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -98,10 +92,8 @@ function TrailCard({ trail, highlighted, onReserve }) {
 }
 
 /* Page */
-export default function DiscoverPage({ initialTrailId, onOpenContact }) {
-  const { data, loading, error } = useApiList("/trails/");
-  // The slug is the stable id used for deep links from the home page
-  const trails = data.map((trail) => ({ ...trail, id: trail.slug }));
+export default function DiscoverPage({ onOpenTrail }) {
+  const { data: trails, loading, error } = useApiList("/trails/");
   const categories = [
     { id: "all", label: "All" },
     ...[...new Set(trails.map((trail) => trail.category))].map((id) => ({
@@ -111,19 +103,6 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
   ];
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [search, setSearch] = useState("");
-  const [highlightedId, setHighlightedId] = useState(null);
-
-  useEffect(() => {
-    if (initialTrailId) {
-      setHighlightedId(initialTrailId);
-      setSelectedCategory("all");
-      const timer = setTimeout(() => {
-        const el = document.getElementById(`trail-${initialTrailId}`);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 150);
-      return () => clearTimeout(timer);
-    }
-  }, [initialTrailId, trails.length]);
 
   const filtered = trails.filter((t) => {
     const matchCat =
@@ -134,11 +113,6 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
       t.subtitle.toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
   });
-
-  // A reservation is a contact request with the adventure filled in
-  const handleReserve = (trail) => {
-    onOpenContact?.({ slug: trail.slug, title: trail.title });
-  };
 
   return (
     <div
@@ -232,12 +206,7 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
         ) : filtered.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((trail) => (
-              <TrailCard
-                key={trail.id}
-                trail={trail}
-                highlighted={highlightedId === trail.id}
-                onReserve={handleReserve}
-              />
+              <TrailCard key={trail.slug} trail={trail} onOpen={onOpenTrail} />
             ))}
           </div>
         ) : (
