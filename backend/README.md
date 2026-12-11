@@ -11,7 +11,7 @@ pip install -r requirements.txt
 cp .env.example .env                                   # set DJANGO_DEBUG=True for local dev
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py seed --images-dir ../Kisumu-Explorers-main/public   # optional: load current frontend data
+python manage.py seed --images-dir ../public   # optional: load current frontend data
 python manage.py runserver
 ```
 Admin: http://localhost:8000/team-portal/  ·  API: http://localhost:8000/api/
@@ -21,11 +21,11 @@ Images go to `media/` locally. Set `CLOUDINARY_URL` in `.env` and they go to Clo
 ## Endpoints
 | Method | URL | Notes |
 |---|---|---|
-| GET | `/api/places/` | published places: `id, name, category, description, image, thumbnail` |
-| GET | `/api/trails/` | `title, category, location, elevation, difficulty, duration, groupSize, price, rating, reviews, description, highlights[]` (same names as the React data) |
+| GET | `/api/places/` | published places: `id, name, category, description, image, thumbnail, trailSlug` |
+| GET | `/api/trails/` | `slug, title, subtitle, tag, category, location, elevation, difficulty, duration, groupSize, price, priceLabel, rating, reviews, description, highlights[], image, thumbnail` |
 | GET | `/api/gallery/` | filters: `?featured=true` `?category=Hiking` `?place=<id>` |
 | GET | `/api/visited/` | ordered dots for the illustration: `name, order, date_visited, x, y` (x/y are % of the image) |
-| POST | `/api/inquiries/` | body: `{name, email, groupSize, message}`; 5 per hour per IP; honeypot field `website` must stay empty |
+| POST | `/api/inquiries/` | body: `{name, email, groupSize, message, trail}` (`trail` is an optional trail slug); 5 per hour per IP; honeypot field `website` must stay empty |
 
 Only items with "Show on website" ticked are returned.
 
