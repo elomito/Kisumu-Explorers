@@ -29,6 +29,8 @@ export default function App() {
         setCurrentPage("about");
       } else if (hash === "#discover") {
         setCurrentPage("discover");
+      } else if (hash === "#privacy") {
+        setCurrentPage("privacy");
       } else if (hash === "#home") {
         setCurrentPage("home");
       }
@@ -42,6 +44,7 @@ export default function App() {
     setCurrentPage(page);
     if (page === "about") window.location.hash = "#about";
     else if (page === "discover") window.location.hash = "#discover";
+    else if (page === "privacy") window.location.hash = "#privacy";
     else window.location.hash = "#home";
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
