@@ -52,7 +52,7 @@ class Trail(Publishable):
     slug = models.SlugField(max_length=180, unique=True, blank=True, help_text="Leave empty to create it from the title.")
     subtitle = models.CharField(max_length=80, blank=True, help_text='e.g. "Hiking Trail"')
     tag = models.CharField(max_length=40, blank=True, help_text='e.g. "Popular"')
-    category = models.CharField(max_length=40, help_text="Filter group, e.g. hiking, boat-riding, camping")
+    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="trails")
     location = models.CharField(max_length=160)
     elevation = models.CharField(max_length=40, blank=True, help_text='e.g. "2,840 m"')
     difficulty = models.CharField(max_length=60, blank=True)
@@ -64,6 +64,7 @@ class Trail(Publishable):
     reviews = models.PositiveIntegerField(default=0)
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="trails/", blank=True)
+    show_on_home = models.BooleanField("Show on home page", default=False, help_text="Adds a card to the home page.")
     order = models.PositiveIntegerField("Display order", default=0)
 
     class Meta:
@@ -94,7 +95,8 @@ class GalleryPhoto(Publishable):
     image = models.ImageField(upload_to="gallery/")
     caption = models.CharField(max_length=200, blank=True)
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="photos")
-    place = models.ForeignKey(Place, null=True, blank=True, on_delete=models.SET_NULL, related_name="photos")
+    place = models.ForeignKey(Place, null=True, blank=True, on_delete=models.SET_NULL, related_name="place_photos")
+    trail = models.ForeignKey("Trail", null=True, blank=True, on_delete=models.SET_NULL, related_name="photos")
     is_featured = models.BooleanField("Featured", default=False, help_text="Show on the homepage / about page.")
     is_published = models.BooleanField("Show on website", default=True, help_text="Untick to hide without deleting.")
     order = models.PositiveIntegerField("Display order", default=0)

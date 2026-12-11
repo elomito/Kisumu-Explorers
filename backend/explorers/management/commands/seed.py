@@ -10,6 +10,7 @@ from pathlib import Path
 
 from django.core.files import File
 from django.core.management.base import BaseCommand
+from django.utils.text import slugify
 
 from explorers.models import Category, Place, Trail, TrailHighlight, VisitedLocation
 
@@ -34,7 +35,8 @@ class Command(BaseCommand):
         trails = {}
         for order, row in enumerate(rows, start=1):
             image, highlights = row.pop("image"), row.pop("highlights")
-            trail, created = Trail.objects.get_or_create(slug=row["slug"], defaults={**row, "order": order})
+            fields = {**row, "category": self.category(row["category"]), "order": order}
+            trail, created = Trail.objects.get_or_create(slug=row["slug"], defaults=fields)
             if created:
                 TrailHighlight.objects.bulk_create(TrailHighlight(trail=trail, text=t) for t in highlights)
                 self.attach_image(trail, image)
@@ -43,9 +45,8 @@ class Command(BaseCommand):
 
     def seed_places(self, rows, trails):
         for order, row in enumerate(rows, start=1):
-            category, _ = Category.objects.get_or_create(name=row["category"])
             place, created = Place.objects.get_or_create(
-                name=row["name"], defaults={"category": category, "order": order}
+                name=row["name"], defaults={"category": self.category(row["category"]), "order": order}
             )
             if created:
                 self.attach_image(place, row["image"])
@@ -56,6 +57,13 @@ class Command(BaseCommand):
     def seed_visited(self, rows):
         for order, row in enumerate(rows, start=1):
             VisitedLocation.objects.get_or_create(name=row["name"], defaults={**row, "order": order})
+
+    def category(self, name):
+        """Reuse a category however it is capitalised or hyphenated."""
+        for category in Category.objects.all():
+            if slugify(category.name) == slugify(name):
+                return category
+        return Category.objects.create(name=name)
 
     def attach_image(self, obj, relative_path):
         path = self.images_dir / relative_path if self.images_dir else None

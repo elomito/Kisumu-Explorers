@@ -47,18 +47,19 @@ class TrailSerializer(ImageMixin, serializers.ModelSerializer):
     priceLabel = serializers.CharField(source="price_label")
     highlights = serializers.SlugRelatedField(many=True, read_only=True, slug_field="text")
     category = serializers.SerializerMethodField()
+    categoryName = serializers.CharField(source="category.name", read_only=True)
+    showOnHome = serializers.BooleanField(source="show_on_home", read_only=True)
 
     class Meta:
         model = Trail
         fields = [
-            "id", "slug", "title", "subtitle", "tag", "category", "location", "elevation", "difficulty",
+            "id", "slug", "title", "subtitle", "tag", "category", "categoryName", "showOnHome", "location", "elevation", "difficulty",
             "duration", "groupSize", "price", "priceLabel", "rating", "reviews",
             "description", "highlights", "image", "thumbnail",
         ]
 
     def get_category(self, obj):
-        # "Boat Riding" and "boat-riding" typed in the admin are the same filter
-        return slugify(obj.category)
+        return slugify(obj.category.name)  # the Discover page's filter id
 
 
 class GalleryPhotoSerializer(ImageMixin, serializers.ModelSerializer):

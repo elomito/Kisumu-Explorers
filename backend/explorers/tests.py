@@ -33,15 +33,15 @@ class ApiTests(APITestCase):
         self.assertTrue(data[0]["image"].startswith("http"))
 
     def test_trail_shape_matches_frontend(self):
-        t = Trail.objects.create(title="T", category="summit", location="L", group_size="Max 8", rating="4.9")
+        t = Trail.objects.create(title="T", category=self.cat, location="L", group_size="Max 8", rating="4.9")
         TrailHighlight.objects.create(trail=t, text="Guide")
         d = self.client.get("/api/trails/").json()[0]
         self.assertEqual(d["groupSize"], "Max 8")
         self.assertEqual(d["highlights"], ["Guide"])
 
     def test_trail_slug_is_unique_and_places_link_to_it(self):
-        first = Trail.objects.create(title="Kit Mikayi", category="hiking", location="L")
-        second = Trail.objects.create(title="Kit Mikayi", category="hiking", location="L")
+        first = Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L")
+        second = Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L")
         self.assertEqual([first.slug, second.slug], ["kit-mikayi", "kit-mikayi-2"])
         Place.objects.create(name="A", category=self.cat, image=fake_image(), trail=first)
         self.assertEqual(self.client.get("/api/places/").json()[0]["trailSlug"], "kit-mikayi")
@@ -56,7 +56,7 @@ class ApiTests(APITestCase):
         self.assertEqual(Place.objects.get(name="Riat Hills").trail.slug, "riat-hills")
 
     def test_trail_category_is_normalised(self):
-        Trail.objects.create(title="T", category="Boat Riding", location="L")
+        Trail.objects.create(title="T", category=Category.objects.create(name="Boat Riding"), location="L")
         self.assertEqual(self.client.get("/api/trails/").json()[0]["category"], "boat-riding")
 
     def test_gallery_flags_and_filters(self):
@@ -83,7 +83,7 @@ class ApiTests(APITestCase):
         self.assertEqual(Inquiry.objects.count(), 1)
 
     def test_reservation_inquiry_records_trail(self):
-        trail = Trail.objects.create(title="Riat Hills", category="camping", location="L")
+        trail = Trail.objects.create(title="Riat Hills", category=self.cat, location="L")
         body = {"name": "A", "email": "a@x.com", "trail": trail.slug}
         self.assertEqual(self.client.post("/api/inquiries/", body, format="json").status_code, 201)
         self.assertEqual(Inquiry.objects.get().trail, trail)

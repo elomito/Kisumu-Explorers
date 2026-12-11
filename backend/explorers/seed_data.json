@@ -4,7 +4,7 @@
       "slug": "kajulu-hills",
       "title": "Kajulu Hills",
       "subtitle": "Hiking Trail",
-      "category": "hiking",
+      "category": "Hiking",
       "location": "Kajulu Hills, Kisumu",
       "elevation": "1,580 m",
       "difficulty": "Moderate",
@@ -21,13 +21,14 @@
         "Panoramic views of Lake Victoria",
         "Experienced local guide",
         "Light refreshments included"
-      ]
+      ],
+      "show_on_home": true
     },
     {
       "slug": "kit-mikayi",
       "title": "Kit Mikayi",
       "subtitle": "Rock Adventure",
-      "category": "hiking",
+      "category": "Hiking",
       "location": "Kisumu West",
       "elevation": "1,520 m",
       "difficulty": "Easy to Moderate",
@@ -44,13 +45,14 @@
         "Cultural & historical site",
         "Local guide storytelling",
         "Family friendly"
-      ]
+      ],
+      "show_on_home": true
     },
     {
       "slug": "lake-victoria",
       "title": "Lake Victoria",
       "subtitle": "Boat Riding",
-      "category": "boat-riding",
+      "category": "Boat Riding",
       "location": "Dunga Beach, Kisumu",
       "elevation": "1,135 m",
       "difficulty": "Easy",
@@ -67,13 +69,14 @@
         "Sunset boat cruise",
         "Life jackets provided",
         "Wildlife & bird spotting"
-      ]
+      ],
+      "show_on_home": true
     },
     {
       "slug": "kanyimon",
       "title": "Kanyimon",
       "subtitle": "Sky Cycling",
-      "category": "sky-cycling",
+      "category": "Sky Cycling",
       "location": "Kanyimon, Kisumu",
       "elevation": "1,490 m",
       "difficulty": "Moderate",
@@ -90,13 +93,14 @@
         "Safety harness & gear provided",
         "Stunning aerial views",
         "Unique adventure activity"
-      ]
+      ],
+      "show_on_home": true
     },
     {
       "slug": "riat-hills",
       "title": "Riat Hills",
       "subtitle": "Camping Escape",
-      "category": "camping",
+      "category": "Camping",
       "location": "Riat Hills, Kisumu",
       "elevation": "1,610 m",
       "difficulty": "Easy",
@@ -113,13 +117,14 @@
         "Bonfire & stargazing night",
         "Tents & sleeping gear included",
         "Breakfast served in the morning"
-      ]
+      ],
+      "show_on_home": true
     },
     {
       "slug": "show-ground",
       "title": "Show Ground",
       "subtitle": "Team Building",
-      "category": "team-building",
+      "category": "Team Building",
       "location": "ASK Show Ground, Kisumu",
       "elevation": "1,135 m",
       "difficulty": "Easy",
@@ -136,7 +141,8 @@
         "Custom team activities",
         "Facilitator & MC included",
         "Lunch & refreshments provided"
-      ]
+      ],
+      "show_on_home": true
     }
   ],
   "places": [

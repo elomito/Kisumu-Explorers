@@ -31,7 +31,7 @@ class TrailViewSet(PublishedViewSet):
     serializer_class = TrailSerializer
 
     def get_queryset(self):
-        return super().get_queryset().prefetch_related("highlights")
+        return super().get_queryset().select_related("category").prefetch_related("highlights")
 
 
 class GalleryPhotoViewSet(PublishedViewSet):
