@@ -3,7 +3,7 @@ import { X, Phone, Mail, Send, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "./ui/button";
 import { postJSON } from "../lib/api";
 
-export function ContactDrawer({ isOpen, onClose, prefillSubject }) {
+export function ContactDrawer({ isOpen, onClose, trail }) {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -12,7 +12,8 @@ export function ContactDrawer({ isOpen, onClose, prefillSubject }) {
     email: "",
     groupSize: "Duo (2)",
     website: "", // honeypot: real visitors never see or fill this
-    message: prefillSubject ? `Inquiry regarding: ${prefillSubject}` : "",
+    trail: trail?.slug ?? null,
+    message: trail ? `I'd like to reserve: ${trail.title}` : "",
   });
 
   if (!isOpen) return null;

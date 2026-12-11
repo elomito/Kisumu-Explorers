@@ -15,6 +15,7 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState("home");
   const [discoverTrailId, setDiscoverTrailId] = useState(null);
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [contactTrail, setContactTrail] = useState(null);
   const [activeFeature, setActiveFeature] = useState({
     isOpen: false,
     title: "",
@@ -50,6 +51,12 @@ export default function App() {
     handleNavigate("discover");
   };
 
+  // Pass a trail when the visitor is reserving it, nothing for a general question
+  const openContact = (trail = null) => {
+    setContactTrail(trail);
+    setContactModalOpen(true);
+  };
+
   const handleFeatureClick = (title, description) => {
     setActiveFeature({ isOpen: true, title, description });
   };
@@ -61,7 +68,7 @@ export default function App() {
         currentPage={currentPage}
         onNavigate={handleNavigate}
         onOpenDiscover={() => handleOpenDiscover()}
-        onOpenContact={() => setContactModalOpen(true)}
+        onOpenContact={() => openContact()}
       />
 
       {/* 2. Main Page Views */}
@@ -70,12 +77,12 @@ export default function App() {
           <AboutPage
             onNavigate={handleNavigate}
             onOpenExplore={() => handleOpenDiscover()}
-            onOpenContact={() => setContactModalOpen(true)}
+            onOpenContact={() => openContact()}
           />
         ) : currentPage === "discover" ? (
           <DiscoverPage
             initialTrailId={discoverTrailId}
-            onOpenContact={() => setContactModalOpen(true)}
+            onOpenContact={openContact}
           />
         ) : currentPage === "privacy" ? (
           <PrivacyPolicyPage />
@@ -101,7 +108,10 @@ export default function App() {
       <Footer onNavigate={handleNavigate} />
 
       {/* Modals */}
+      {/* The key gives each adventure a freshly pre-filled form */}
       <ContactDrawer
+        key={contactTrail?.slug ?? "general"}
+        trail={contactTrail}
         isOpen={contactModalOpen}
         onClose={() => setContactModalOpen(false)}
       />

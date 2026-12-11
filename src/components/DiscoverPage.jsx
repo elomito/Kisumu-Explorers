@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   ArrowRight,
   Check,
@@ -111,9 +111,7 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
   ];
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [search, setSearch] = useState("");
-  const [bookedTrail, setBookedTrail] = useState(null);
   const [highlightedId, setHighlightedId] = useState(null);
-  const bannerRef = useRef(null);
 
   useEffect(() => {
     if (initialTrailId) {
@@ -137,10 +135,9 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
     return matchCat && matchSearch;
   });
 
+  // A reservation is a contact request with the adventure filled in
   const handleReserve = (trail) => {
-    setBookedTrail(trail.title);
-    setHighlightedId(null);
-    bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    onOpenContact?.({ slug: trail.slug, title: trail.title });
   };
 
   return (
@@ -217,36 +214,6 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
 
       {/* Main content */}
       <div className="mx-auto max-w-6xl px-5 sm:px-10 md:px-16 lg:px-24 py-10">
-
-        {/* Booking confirmation banner */}
-        <div ref={bannerRef} />
-        {bookedTrail && (
-          <div className="mb-8 p-6 flex flex-col sm:flex-row items-center gap-4 bg-[#eae3d5] border border-[#d6ccb9] rounded-2xl animate-in slide-in-from-top-4 duration-300">
-            <div className="w-12 h-12 shrink-0 rounded-full bg-[#332d1b]/10 text-[#332d1b] flex items-center justify-center">
-              <Check className="w-6 h-6 stroke-[2.5]" />
-            </div>
-            <div className="flex-1 text-center sm:text-left">
-              <h3 className="text-base font-bold text-[#332d1b]">Reservation Started!</h3>
-              <p className="text-sm text-[#635e4e]">
-                You selected <strong className="text-[#332d1b]">{bookedTrail}</strong>. Our team will reach out shortly with details.
-              </p>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              <button
-                onClick={() => setBookedTrail(null)}
-                className="rounded-full border border-[#332d1b] text-[#332d1b] px-4 py-2 text-xs font-semibold hover:bg-[#332d1b] hover:text-white transition-colors"
-              >
-                View More
-              </button>
-              <button
-                onClick={() => onOpenContact?.()}
-                className="rounded-full bg-[#332d1b] text-white px-4 py-2 text-xs font-semibold hover:bg-[#242013] transition-colors"
-              >
-                Contact Us
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Result count on mobile */}
         <p className="lg:hidden text-xs text-[#9e9685] mb-5">
