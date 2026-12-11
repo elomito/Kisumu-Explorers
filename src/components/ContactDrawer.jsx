@@ -1,22 +1,39 @@
 import { useState } from "react";
 import { X, Phone, Mail, Send, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "./ui/button";
+import { postJSON } from "../lib/api";
 
 export function ContactDrawer({ isOpen, onClose, prefillSubject }) {
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    groupSize: "2 people",
+    groupSize: "Duo (2)",
+    website: "", // honeypot: real visitors never see or fill this
     message: prefillSubject ? `Inquiry regarding: ${prefillSubject}` : "",
   });
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email) return;
-    setSubmitted(true);
+    if (!formData.name || !formData.email || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      await postJSON("/inquiries/", formData);
+      setSubmitted(true);
+    } catch (err) {
+      setError(
+        err.status === 429
+          ? "You've sent a few requests already. Please try again in a while."
+          : "Something went wrong sending your request. Please try again."
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -75,6 +92,19 @@ export function ContactDrawer({ isOpen, onClose, prefillSubject }) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Honeypot field: hidden from people, bots tend to fill it in */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={formData.website}
+                onChange={(e) =>
+                  setFormData({ ...formData, website: e.target.value })
+                }
+                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+              />
               <div>
                 <label className="block text-xs font-semibold text-[#332d1b] mb-1.5">
                   Full Name
@@ -143,6 +173,12 @@ export function ContactDrawer({ isOpen, onClose, prefillSubject }) {
                 />
               </div>
 
+              {error && (
+                <p role="alert" className="text-xs text-red-700">
+                  {error}
+                </p>
+              )}
+
               <div className="pt-2 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-1.5 text-xs text-[#9e9685]">
                   <Clock className="w-3.5 h-3.5 text-[#635e4e]" />
@@ -151,9 +187,10 @@ export function ContactDrawer({ isOpen, onClose, prefillSubject }) {
 
                 <Button
                   type="submit"
+                  disabled={sending}
                   className="bg-[#332d1b] hover:bg-[#242013] text-white rounded-full px-6 flex items-center gap-2"
                 >
-                  <span>Send Request</span>
+                  <span>{sending ? "Sending..." : "Send Request"}</span>
                   <Send className="w-3.5 h-3.5" />
                 </Button>
               </div>
