@@ -201,7 +201,7 @@ export default function PlacesSection({ onSeeMore, onBookPlace }) {
                           tabIndex={isActive ? 0 : -1}
                           onClick={(event) => {
                             event.stopPropagation();
-                            onBookPlace?.(place.trailId);
+                            onBookPlace?.(place.trailSlug);
                           }}
                           className="mt-3 h-10 rounded-full bg-[#332d1b] hover:bg-[#242013] px-6 text-xs font-semibold text-white shadow-md transition-colors"
                         >
