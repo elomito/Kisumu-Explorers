@@ -2,23 +2,16 @@ import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useApiList } from "../lib/useApi";
 
 const DEFAULT_DESCRIPTION = "A wonderful place to be, I got lost here\nA wonderful place to be, I got lost here";
 
-const places = [
-  { id: 1, name: "Kajulu Hills", category: "Hiking", trailId: "kajulu-hills", image: "/images/kajulu hills.JPG" },
-  { id: 2, name: "Kit Mikayi", category: "Hiking", trailId: "kit-mikayi", image: "/images/place 1.png" },
-  { id: 3, name: "Lake Victoria", category: "Boat Riding", trailId: "lake-victoria", image: "/images/lake victoria.jpg" },
-  { id: 4, name: "Kanyimon", category: "sky-cycling", trailId: "kanyimon", image: "/images/sky-cycling.JPG" },
-  { id: 5, name: "Riat Hills", category: "Camping", trailId: "riat-hills", image: "/images/camping.jpg" },
-  { id: 6, name: "Show Ground", category: "Team building", trailId: "show-ground", image: "/images/team-building.jpg" },
-];
-
 export default function PlacesSection({ onSeeMore, onBookPlace }) {
+  const { data: places, loading, error } = useApiList("/places/");
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [category, setCategory] = useState("All");
-  const [activeId, setActiveId] = useState(places[0].id);
+  const [activeId, setActiveId] = useState(null);
 
   // Categories come from the data so the filter chips always match the cards
   const categories = ["All", ...new Set(places.map((place) => place.category))];
@@ -124,7 +117,18 @@ export default function PlacesSection({ onSeeMore, onBookPlace }) {
           </div>
         )}
 
-        {filteredPlaces.length > 0 ? (
+        {loading ? (
+          <div className="flex h-[440px] items-center justify-center rounded-[24px] bg-[#eae3d5]/60 text-sm text-[#635e4e] animate-pulse">
+            Loading places...
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl bg-[#eae3d5]/40 border border-[#d6ccb9] px-6 py-16 text-center">
+            <h3 className="font-semibold text-[#332d1b]">We couldn't load the places</h3>
+            <p className="mt-2 text-sm text-[#635e4e]">
+              Please check your connection and refresh the page.
+            </p>
+          </div>
+        ) : filteredPlaces.length > 0 ? (
           <>
             {/*
               Expanding gallery: the active card grows, the rest collapse into
@@ -189,7 +193,7 @@ export default function PlacesSection({ onSeeMore, onBookPlace }) {
                         </h3>
 
                         <p className="max-w-[18rem] text-xs leading-relaxed text-white/90 whitespace-pre-line drop-shadow-sm">
-                          {place.description ?? DEFAULT_DESCRIPTION}
+                          {place.description || DEFAULT_DESCRIPTION}
                         </p>
 
                         <Button
