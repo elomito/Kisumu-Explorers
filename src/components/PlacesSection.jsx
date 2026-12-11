@@ -7,7 +7,18 @@ import { useApiList } from "../lib/useApi";
 const DEFAULT_DESCRIPTION = "A wonderful place to be, I got lost here\nA wonderful place to be, I got lost here";
 
 export default function PlacesSection({ onSeeMore, onBookPlace }) {
-  const { data: places, loading, error } = useApiList("/places/");
+  // The home page shows the adventures ticked "Show on home page" in the admin
+  const { data: trails, loading, error } = useApiList("/trails/");
+  const places = trails
+    .filter((trail) => trail.showOnHome)
+    .map((trail) => ({
+      id: trail.id,
+      slug: trail.slug,
+      name: trail.title,
+      category: trail.categoryName,
+      description: trail.description,
+      image: trail.thumbnail ?? trail.image,
+    }));
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [category, setCategory] = useState("All");
@@ -192,7 +203,7 @@ export default function PlacesSection({ onSeeMore, onBookPlace }) {
                           {place.name}
                         </h3>
 
-                        <p className="max-w-[18rem] text-xs leading-relaxed text-white/90 whitespace-pre-line drop-shadow-sm">
+                        <p className="line-clamp-4 max-w-[18rem] text-xs leading-relaxed text-white/90 whitespace-pre-line drop-shadow-sm">
                           {place.description || DEFAULT_DESCRIPTION}
                         </p>
 
@@ -201,7 +212,7 @@ export default function PlacesSection({ onSeeMore, onBookPlace }) {
                           tabIndex={isActive ? 0 : -1}
                           onClick={(event) => {
                             event.stopPropagation();
-                            onBookPlace?.(place.trailSlug);
+                            onBookPlace?.(place.slug);
                           }}
                           className="mt-3 h-10 rounded-full bg-[#332d1b] hover:bg-[#242013] px-6 text-xs font-semibold text-white shadow-md transition-colors"
                         >
