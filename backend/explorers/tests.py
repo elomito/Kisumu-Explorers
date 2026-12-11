@@ -107,6 +107,9 @@ class ApiTests(APITestCase):
         for model in ["category", "place", "trail", "galleryphoto", "visitedlocation", "inquiry"]:
             url = reverse(f"admin:explorers_{model}_changelist")
             self.assertEqual(self.client.get(url).status_code, 200, model)
+        place = Place.objects.get()
+        edit_url = reverse("admin:explorers_place_change", args=[place.pk])
+        self.assertContains(self.client.get(reverse("admin:explorers_place_changelist")), f'href="{edit_url}" class=')
 
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)

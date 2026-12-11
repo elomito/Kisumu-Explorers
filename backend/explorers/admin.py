@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
+from django.urls import reverse
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
@@ -15,6 +16,20 @@ def unhandled_inquiries(request):
     """Badge shown next to 'Inquiries' in the sidebar."""
     count = Inquiry.objects.filter(handled=False).count()
     return count or ""
+
+
+class ContentAdmin(ModelAdmin):
+    """List page with a visible Edit link at the end of every row."""
+
+    def get_list_display(self, request):
+        return [*super().get_list_display(request), "edit"]
+
+    @admin.display(description="")
+    def edit(self, obj):
+        meta = obj._meta
+        url = reverse(f"admin:{meta.app_label}_{meta.model_name}_change", args=[obj.pk])
+        label = "View" if isinstance(obj, Inquiry) else "Edit"
+        return format_html('<a href="{}" class="text-primary-600 font-semibold">{}</a>', url, label)
 
 
 class PhotoPreviewMixin:
@@ -32,12 +47,12 @@ class PhotoPreviewMixin:
 
 
 @admin.register(Category)
-class CategoryAdmin(ModelAdmin):
+class CategoryAdmin(ContentAdmin):
     search_fields = ["name"]
 
 
 @admin.register(Place)
-class PlaceAdmin(PhotoPreviewMixin, ModelAdmin):
+class PlaceAdmin(PhotoPreviewMixin, ContentAdmin):
     list_display = ["name", "category", "trail", "photo", "order", "is_published"]
     list_editable = ["order", "is_published"]
     list_filter = ["category", "is_published"]
@@ -51,7 +66,7 @@ class HighlightInline(TabularInline):
 
 
 @admin.register(Trail)
-class TrailAdmin(ModelAdmin):
+class TrailAdmin(ContentAdmin):
     list_display = ["title", "location", "difficulty", "price", "order", "is_published"]
     list_editable = ["order", "is_published"]
     list_filter = ["category", "is_published"]
@@ -61,7 +76,7 @@ class TrailAdmin(ModelAdmin):
 
 
 @admin.register(GalleryPhoto)
-class GalleryPhotoAdmin(PhotoPreviewMixin, ModelAdmin):
+class GalleryPhotoAdmin(PhotoPreviewMixin, ContentAdmin):
     list_display = ["photo", "caption", "category", "place", "is_featured", "is_published", "order"]
     list_editable = ["is_featured", "is_published", "order"]
     list_filter = ["is_featured", "is_published", "category", "place"]
@@ -82,7 +97,7 @@ class GalleryPhotoAdmin(PhotoPreviewMixin, ModelAdmin):
 
 
 @admin.register(VisitedLocation)
-class VisitedLocationAdmin(ModelAdmin):
+class VisitedLocationAdmin(ContentAdmin):
     list_display = ["order", "name", "date_visited", "x_percent", "y_percent", "is_published"]
     list_display_links = ["name"]
     list_editable = ["is_published"]
@@ -90,7 +105,7 @@ class VisitedLocationAdmin(ModelAdmin):
 
 
 @admin.register(Inquiry)
-class InquiryAdmin(ModelAdmin):
+class InquiryAdmin(ContentAdmin):
     list_display = ["created_at", "name", "email", "trail", "group_size", "handled"]
     list_editable = ["handled"]
     list_filter = ["handled", "trail", "created_at"]
