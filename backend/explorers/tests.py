@@ -9,6 +9,7 @@ from PIL import Image
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
+from .forms import TrailForm
 from .models import Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation
 
 
@@ -62,13 +63,30 @@ class ApiTests(APITestCase):
         feat = self.client.get("/api/gallery/?featured=true").json()
         self.assertEqual([p["caption"] for p in feat], ["feat"])
 
-    def test_route_combines_ticked_trails_and_visited_places(self):
-        VisitedLocation.objects.create(name="Airport", order=2)
-        VisitedLocation.objects.create(name="Zone01", order=1)
-        Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L", show_on_route=True, route_order=3)
-        Trail.objects.create(title="Unticked", category=self.cat, location="L")
+    def test_route_stops_are_ordered_by_position(self):
+        trail = Trail.objects.create(title="Kit Mikayi", category=self.cat, location="L", description="Rock")
+        VisitedLocation.objects.create(trail=trail, position=80)
+        VisitedLocation.objects.create(name="Airport", position=20)
         data = self.client.get("/api/visited/").json()
-        self.assertEqual([stop["name"] for stop in data], ["Zone01", "Airport", "Kit Mikayi"])
+        self.assertEqual([(s["name"], s["position"]) for s in data], [("Airport", 20.0), ("Kit Mikayi", 80.0)])
+        self.assertEqual(data[1]["description"], "Rock")
+        trail.is_published = False
+        trail.save()
+        self.assertEqual(len(self.client.get("/api/visited/").json()), 1)
+
+    def test_route_switch_on_trail_form(self):
+        trail = Trail.objects.create(title="T", category=self.cat, location="L")
+        data = {"title": "T", "slug": "t", "category": self.cat.pk, "location": "L", "reviews": 0, "order": 0}
+        self.assertFalse(TrailForm({**data, "on_route": True}, instance=trail).is_valid())
+        form = TrailForm({**data, "on_route": True, "route_position": 40}, instance=trail)
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        form.save_stop()
+        self.assertEqual(VisitedLocation.objects.get(trail=trail).position, 40)
+        form = TrailForm(data, instance=trail)
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save_stop()
+        self.assertFalse(VisitedLocation.objects.get(trail=trail).is_published)
 
     def test_inquiry_saved_and_honeypot(self):
         r = self.client.post("/api/inquiries/", {"name": "Amina", "email": "a@x.com", "groupSize": "2 people", "message": "Hi"}, format="json")
@@ -115,6 +133,14 @@ class ApiTests(APITestCase):
             page = self.client.get(reverse(f"admin:explorers_{name}_add"))
             self.assertContains(page, "data-route-stops")
             self.assertContains(page, "explorers/route_preview.js")
+
+    def test_route_dropdown_offers_only_visible_adventures(self):
+        self.client.force_login(User.objects.create_superuser("boss", "b@x.com", "pw"))
+        Trail.objects.create(title="Visible one", category=self.cat, location="L")
+        Trail.objects.create(title="Hidden one", category=self.cat, location="L", is_published=False)
+        page = self.client.get(reverse("admin:explorers_visitedlocation_add"))
+        self.assertContains(page, "Visible one")
+        self.assertNotContains(page, "Hidden one")
 
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 404)

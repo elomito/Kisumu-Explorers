@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
+from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
@@ -13,6 +14,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 from .models import (
     Category, GalleryPhoto, Inquiry, Trail, TrailHighlight, VisitedLocation,
 )
+from .forms import TrailForm
 from .route import route_stops
 
 
@@ -36,12 +38,12 @@ class ContentAdmin(ModelAdmin):
         return format_html('<a href="{}" class="text-primary-600 font-semibold">{}</a>', url, label)
 
 
-def add_route_preview(form, field, current_id):
-    """Hands route_preview.js the other stops, through attributes on one form input."""
-    stops = [{key: stop[key] for key in ("id", "name", "order")} for stop in route_stops()]
+def add_route_picker(form, field, current_id):
+    """Hands route_preview.js the other stops, through attributes on the position input."""
+    stops = [{key: stop[key] for key in ("id", "name", "position")} for stop in route_stops()]
     form.base_fields[field].widget.attrs.update({
         "data-route-stops": json.dumps(stops),
-        "data-route-current": current_id,
+        "data-route-current": current_id or "",
         "data-route-image": settings.UNFOLD["SITE_URL"].rstrip("/") + "/images/trails-background.png",
     })
 
@@ -59,7 +61,8 @@ class CardPreviewMixin:
         attrs = form.base_fields["image"].widget.attrs
         attrs["data-preview-card"] = "trail"
         attrs["data-current-url"] = obj.image.url if obj and obj.image else ""
-        add_route_preview(form, "title", f"trail-{obj.pk}" if obj else "new")
+        stop = getattr(obj, "route_stop", None)
+        add_route_picker(form, "route_position", stop and stop.pk)
         return form
 
 
@@ -90,12 +93,26 @@ class HighlightInline(TabularInline):
 
 @admin.register(Trail)
 class TrailAdmin(CardPreviewMixin, PhotoPreviewMixin, ContentAdmin):
-    list_display = ["title", "photo", "category", "price", "order", "show_on_home", "show_on_route", "route_order", "is_published"]
-    list_editable = ["order", "show_on_home", "show_on_route", "route_order", "is_published"]
-    list_filter = ["show_on_home", "show_on_route", "category", "is_published"]
+    list_display = ["title", "photo", "category", "price", "order", "show_on_home", "on_route", "is_published"]
+    list_editable = ["order", "show_on_home", "is_published"]
+    list_filter = ["show_on_home", "category", "is_published"]
     search_fields = ["title", "location"]
     inlines = [HighlightInline]
     prepopulated_fields = {"slug": ["title"]}
+    form = TrailForm
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("route_stop")
+
+    @admin.display(description="On route", boolean=True)
+    def on_route(self, obj):
+        stop = getattr(obj, "route_stop", None)
+        return bool(stop and stop.is_published)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if "on_route" in form.cleaned_data:  # absent when editing from the list page
+            form.save_stop()
 
 
 @admin.register(GalleryPhoto)
@@ -121,17 +138,25 @@ class GalleryPhotoAdmin(PhotoPreviewMixin, ContentAdmin):
 
 @admin.register(VisitedLocation)
 class VisitedLocationAdmin(ContentAdmin):
-    list_display = ["name", "order", "date_visited", "is_published"]
-    list_editable = ["order", "is_published"]
-    ordering = ["order"]
+    list_display = ["stop_name", "position", "date_visited", "is_published"]
+    list_editable = ["is_published"]
+    list_select_related = ["trail"]
+    ordering = ["position"]
 
     class Media:
         js = ["explorers/route_preview.js"]
         css = {"all": ["explorers/card_preview.css"]}
 
+    @admin.display(description="Place")
+    def stop_name(self, obj):
+        return obj.display_name
+
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
-        add_route_preview(form, "name", f"visit-{obj.pk}" if obj else "new")
+        add_route_picker(form, "position", obj and obj.pk)
+        # Hidden adventures would never appear on the route, so do not offer them
+        choices = Q(is_published=True) | Q(pk=obj and obj.trail_id)
+        form.base_fields["trail"].queryset = Trail.objects.filter(choices)
         return form
 
 

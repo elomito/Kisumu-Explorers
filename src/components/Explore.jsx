@@ -92,8 +92,8 @@ export default function Explore() {
           </svg>
 
           {visited.map((place, index) => {
-            // Spread the stops evenly, so any number of places fits the route
-            const { x, y } = pointOnRoute(visited.length > 1 ? index / (visited.length - 1) : 0);
+            // The team picks each spot by clicking the route in the admin
+            const { x, y } = pointOnRoute(place.position / 100);
             // Neighbouring names alternate above and below to avoid overlapping
             const nameBelow = index % 2 === 0;
             const cardBelow = y < 50;

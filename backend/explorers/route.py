@@ -1,22 +1,23 @@
-"""The stops on the home page route: ticked trails plus the other places visited."""
-from .models import Trail, VisitedLocation
+"""The stops on the home page route. Both the API and the admin picker use this."""
+from django.db.models import Q
+
+from .models import VisitedLocation
 
 
 def route_stops():
-    """Published stops in route order. Both the API and the admin preview use this."""
-    stops = [
+    """Published stops, from the start of the route to the end."""
+    visits = VisitedLocation.objects.published().filter(
+        Q(trail=None) | Q(trail__is_published=True)
+    ).select_related("trail", "photo")
+    return [
         {
-            "id": f"trail-{trail.pk}", "name": trail.title, "order": trail.route_order,
-            "date_visited": None, "description": trail.description, "image": trail.image,
+            "id": visit.pk,
+            "name": visit.display_name,
+            "position": visit.position,
+            "date_visited": visit.date_visited,
+            "description": visit.description or (visit.trail.description if visit.trail else ""),
+            # The stop's own photo wins over the adventure's picture
+            "image": visit.photo.image if visit.photo else (visit.trail.image if visit.trail else None),
         }
-        for trail in Trail.objects.published().filter(show_on_route=True)
+        for visit in visits
     ]
-    stops += [
-        {
-            "id": f"visit-{visit.pk}", "name": visit.name, "order": visit.order,
-            "date_visited": visit.date_visited, "description": visit.description,
-            "image": visit.photo.image if visit.photo else None,
-        }
-        for visit in VisitedLocation.objects.published().select_related("photo")
-    ]
-    return sorted(stops, key=lambda stop: (stop["order"], stop["name"].lower()))

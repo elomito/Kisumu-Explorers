@@ -41,7 +41,11 @@ class Command(BaseCommand):
 
     def seed_visited(self, rows):
         for row in rows:
-            VisitedLocation.objects.get_or_create(name=row["name"], defaults=row)
+            if "trail" in row:
+                trail = Trail.objects.get(slug=row["trail"])
+                VisitedLocation.objects.get_or_create(trail=trail, defaults={"position": row["position"]})
+            else:
+                VisitedLocation.objects.get_or_create(name=row["name"], defaults=row)
 
     def category(self, name):
         """Reuse a category however it is capitalised or hyphenated."""

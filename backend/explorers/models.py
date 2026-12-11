@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -47,8 +49,6 @@ class Trail(Publishable):
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="trails/", blank=True)
     show_on_home = models.BooleanField("Show on home page", default=False, help_text="Adds a card to the home page.")
-    show_on_route = models.BooleanField("Show on route", default=False, help_text="Adds a stop to the home page route.")
-    route_order = models.PositiveIntegerField("Route order", default=0, help_text="Smaller numbers come first on the route.")
     order = models.PositiveIntegerField("Display order", default=0)
 
     class Meta:
@@ -93,19 +93,34 @@ class GalleryPhoto(Publishable):
 
 
 class VisitedLocation(Publishable):
-    """A stop on the 'Go places with us' route. The website spaces stops along it in order."""
+    """A stop on the home page route: one of the adventures, or anywhere else we have been."""
 
-    name = models.CharField(max_length=120)
+    trail = models.OneToOneField(
+        Trail, null=True, blank=True, on_delete=models.CASCADE, related_name="route_stop",
+        verbose_name="Adventure", help_text="Pick one of your adventures, or leave empty and type a name.",
+    )
+    name = models.CharField(max_length=120, blank=True, help_text="Only needed for somewhere that is not an adventure.")
+    position = models.FloatField(
+        "Position on route (%)", validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Click the picture below to choose the spot.",
+    )
     date_visited = models.DateField(null=True, blank=True)
-    order = models.PositiveIntegerField(help_text="Smaller numbers come first on the route.")
     description = models.CharField(max_length=240, blank=True)
     photo = models.ForeignKey(GalleryPhoto, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
-        ordering = ["order"]
+        ordering = ["position"]
+
+    @property
+    def display_name(self):
+        return self.name or (self.trail.title if self.trail else "")
+
+    def clean(self):
+        if not self.name and not self.trail:
+            raise ValidationError("Pick an adventure or type a name.")
 
     def __str__(self):
-        return f"{self.order}. {self.name}"
+        return self.display_name
 
 
 class Inquiry(models.Model):

@@ -61,9 +61,9 @@ class GalleryPhotoSerializer(ImageMixin, serializers.ModelSerializer):
 class RouteStopSerializer(serializers.Serializer):
     """One stop from route.route_stops()."""
 
-    id = serializers.CharField()
+    id = serializers.IntegerField()
     name = serializers.CharField()
-    order = serializers.IntegerField()
+    position = serializers.FloatField()
     date_visited = serializers.DateField(allow_null=True)
     description = serializers.CharField(allow_blank=True)
     photo = serializers.SerializerMethodField()

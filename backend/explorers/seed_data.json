@@ -22,9 +22,7 @@
         "Experienced local guide",
         "Light refreshments included"
       ],
-      "show_on_home": true,
-      "show_on_route": true,
-      "route_order": 2
+      "show_on_home": true
     },
     {
       "slug": "kit-mikayi",
@@ -48,9 +46,7 @@
         "Local guide storytelling",
         "Family friendly"
       ],
-      "show_on_home": true,
-      "show_on_route": true,
-      "route_order": 5
+      "show_on_home": true
     },
     {
       "slug": "lake-victoria",
@@ -74,9 +70,7 @@
         "Life jackets provided",
         "Wildlife & bird spotting"
       ],
-      "show_on_home": true,
-      "show_on_route": true,
-      "route_order": 3
+      "show_on_home": true
     },
     {
       "slug": "kanyimon",
@@ -154,19 +148,31 @@
   "visited": [
     {
       "name": "zone01kisumu",
-      "order": 1
+      "position": 0.0
+    },
+    {
+      "trail": "kajulu-hills",
+      "position": 16.7
+    },
+    {
+      "trail": "lake-victoria",
+      "position": 33.3
     },
     {
       "name": "Airport",
-      "order": 4
+      "position": 50.0
+    },
+    {
+      "trail": "kit-mikayi",
+      "position": 66.7
     },
     {
       "name": "Impala Park",
-      "order": 6
+      "position": 83.3
     },
     {
       "name": "Homabay",
-      "order": 7
+      "position": 100.0
     }
   ]
 }
