@@ -13,7 +13,7 @@ class PlaceViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = PlaceSerializer
 
     def get_queryset(self):
-        return Place.objects.filter(is_published=True).select_related("category")
+        return Place.objects.filter(is_published=True).select_related("category", "trail")
 
 
 class TrailViewSet(viewsets.ReadOnlyModelViewSet):

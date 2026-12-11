@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.text import slugify
 
 
 class Category(models.Model):
@@ -16,6 +17,10 @@ class Place(models.Model):
     name = models.CharField(max_length=120)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="places")
     image = models.ImageField(upload_to="places/")
+    trail = models.ForeignKey(
+        "Trail", null=True, blank=True, on_delete=models.SET_NULL, related_name="places",
+        help_text="The adventure opened by this place's booking button.",
+    )
     description = models.TextField(blank=True, help_text="Shown when someone opens the place card.")
     is_published = models.BooleanField("Show on website", default=True)
     order = models.PositiveIntegerField("Display order", default=0, help_text="Smaller numbers show first.")
@@ -29,13 +34,17 @@ class Place(models.Model):
 
 class Trail(models.Model):
     title = models.CharField(max_length=160)
-    category = models.CharField(max_length=40, help_text="Filter group, e.g. summit, forest, coastal")
+    slug = models.SlugField(max_length=180, unique=True, blank=True, help_text="Leave empty to create it from the title.")
+    subtitle = models.CharField(max_length=80, blank=True, help_text='e.g. "Hiking Trail"')
+    tag = models.CharField(max_length=40, blank=True, help_text='e.g. "Popular"')
+    category = models.CharField(max_length=40, help_text="Filter group, e.g. hiking, boat-riding, camping")
     location = models.CharField(max_length=160)
     elevation = models.CharField(max_length=40, blank=True, help_text='e.g. "2,840 m"')
     difficulty = models.CharField(max_length=60, blank=True)
     duration = models.CharField(max_length=60, blank=True, help_text='e.g. "6-8 Hours"')
     group_size = models.CharField(max_length=60, blank=True, help_text='e.g. "Max 8 Explorers"')
     price = models.CharField(max_length=60, blank=True, help_text='Shown as typed, e.g. "KES 2,500 / person"')
+    price_label = models.CharField(max_length=40, blank=True, help_text='e.g. "per person"')
     rating = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
     reviews = models.PositiveIntegerField(default=0)
     description = models.TextField(blank=True)
@@ -45,6 +54,15 @@ class Trail(models.Model):
 
     class Meta:
         ordering = ["order", "title"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.title) or "trail"
+            slug, n = base, 2
+            while Trail.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug, n = f"{base}-{n}", n + 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title

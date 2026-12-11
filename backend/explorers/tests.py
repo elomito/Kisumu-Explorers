@@ -1,6 +1,7 @@
 import io
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import override_settings
 from django.core.cache import cache
 from PIL import Image
@@ -36,6 +37,22 @@ class ApiTests(APITestCase):
         d = self.client.get("/api/trails/").json()[0]
         self.assertEqual(d["groupSize"], "Max 8")
         self.assertEqual(d["highlights"], ["Guide"])
+
+    def test_trail_slug_is_unique_and_places_link_to_it(self):
+        first = Trail.objects.create(title="Kit Mikayi", category="hiking", location="L")
+        second = Trail.objects.create(title="Kit Mikayi", category="hiking", location="L")
+        self.assertEqual([first.slug, second.slug], ["kit-mikayi", "kit-mikayi-2"])
+        Place.objects.create(name="A", category=self.cat, image=fake_image(), trail=first)
+        self.assertEqual(self.client.get("/api/places/").json()[0]["trailSlug"], "kit-mikayi")
+        first.is_published = False
+        first.save()
+        self.assertIsNone(self.client.get("/api/places/").json()[0]["trailSlug"])
+
+    def test_seed_can_run_twice(self):
+        call_command("seed", stdout=io.StringIO())
+        call_command("seed", stdout=io.StringIO())
+        self.assertEqual(Trail.objects.count(), 6)
+        self.assertEqual(Place.objects.get(name="Riat Hills").trail.slug, "riat-hills")
 
     def test_gallery_flags_and_filters(self):
         GalleryPhoto.objects.create(image=fake_image(), caption="feat", is_featured=True)

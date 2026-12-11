@@ -29,21 +29,28 @@ class ImageMixin(serializers.Serializer):
 
 class PlaceSerializer(ImageMixin, serializers.ModelSerializer):
     category = serializers.CharField(source="category.name")
+    trailSlug = serializers.SerializerMethodField()
 
     class Meta:
         model = Place
-        fields = ["id", "name", "category", "description", "image", "thumbnail"]
+        fields = ["id", "name", "category", "description", "image", "thumbnail", "trailSlug"]
+
+    def get_trailSlug(self, obj):
+        if obj.trail and obj.trail.is_published:
+            return obj.trail.slug
+        return None
 
 
 class TrailSerializer(ImageMixin, serializers.ModelSerializer):
     groupSize = serializers.CharField(source="group_size")
+    priceLabel = serializers.CharField(source="price_label")
     highlights = serializers.SlugRelatedField(many=True, read_only=True, slug_field="text")
 
     class Meta:
         model = Trail
         fields = [
-            "id", "title", "category", "location", "elevation", "difficulty",
-            "duration", "groupSize", "price", "rating", "reviews",
+            "id", "slug", "title", "subtitle", "tag", "category", "location", "elevation", "difficulty",
+            "duration", "groupSize", "price", "priceLabel", "rating", "reviews",
             "description", "highlights", "image", "thumbnail",
         ]
 

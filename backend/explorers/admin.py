@@ -33,7 +33,7 @@ class CategoryAdmin(ModelAdmin):
 
 @admin.register(Place)
 class PlaceAdmin(ModelAdmin):
-    list_display = ["name", "category", "photo", "order", "is_published"]
+    list_display = ["name", "category", "trail", "photo", "order", "is_published"]
     list_editable = ["order", "is_published"]
     list_filter = ["category", "is_published"]
     search_fields = ["name", "description"]
@@ -57,6 +57,7 @@ class TrailAdmin(ModelAdmin):
     list_filter = ["category", "is_published"]
     search_fields = ["title", "location"]
     inlines = [HighlightInline]
+    prepopulated_fields = {"slug": ["title"]}
 
 
 @admin.register(GalleryPhoto)
