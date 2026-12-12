@@ -1,0 +1,185 @@
+{
+  "trails": [
+    {
+      "slug": "kajulu-hills",
+      "title": "Kajulu Hills",
+      "subtitle": "Hiking Trail",
+      "category": "Hiking",
+      "location": "Kajulu Hills, Kisumu",
+      "elevation": "1,580 m",
+      "difficulty": "Moderate",
+      "duration": "4–5 hrs",
+      "group_size": "Min 10",
+      "price": "KES 1,000",
+      "price_label": "per person",
+      "rating": "4.95",
+      "reviews": 118,
+      "tag": "Popular",
+      "description": "Trek through the scenic Kajulu Hills overlooking Kisumu city and Lake Victoria. Enjoy breathtaking panoramic views and fresh highland air.",
+      "image": "images/kajulu hills.JPG",
+      "highlights": [
+        "Panoramic views of Lake Victoria",
+        "Experienced local guide",
+        "Light refreshments included"
+      ],
+      "show_on_home": true
+    },
+    {
+      "slug": "kit-mikayi",
+      "title": "Kit Mikayi",
+      "subtitle": "Rock Adventure",
+      "category": "Hiking",
+      "location": "Kisumu West",
+      "elevation": "1,520 m",
+      "difficulty": "Easy to Moderate",
+      "duration": "3–4 hrs",
+      "group_size": "Min 14",
+      "price": "KES 1,800",
+      "price_label": "per person",
+      "rating": "4.97",
+      "reviews": 203,
+      "tag": "Cultural",
+      "description": "Visit the legendary Kit Mikayi – 'Stone of the First Wife' – a giant rock formation steeped in Luo culture and folklore.",
+      "image": "images/place 1.png",
+      "highlights": [
+        "Cultural & historical site",
+        "Local guide storytelling",
+        "Family friendly"
+      ],
+      "show_on_home": true
+    },
+    {
+      "slug": "lake-victoria",
+      "title": "Lake Victoria",
+      "subtitle": "Boat Riding",
+      "category": "Boat Riding",
+      "location": "Dunga Beach, Kisumu",
+      "elevation": "1,135 m",
+      "difficulty": "Easy",
+      "duration": "2–3 hrs",
+      "group_size": "Min 15",
+      "price": "KES 1,500",
+      "price_label": "per person",
+      "rating": "4.98",
+      "reviews": 312,
+      "tag": "Best Seller",
+      "description": "Cruise the calm waters of Africa's largest lake at sunset. Spot hippos, fish eagles and enjoy the golden horizon.",
+      "image": "images/lake victoria.jpg",
+      "highlights": [
+        "Sunset boat cruise",
+        "Life jackets provided",
+        "Wildlife & bird spotting"
+      ],
+      "show_on_home": true
+    },
+    {
+      "slug": "kanyimon",
+      "title": "Kanyimon",
+      "subtitle": "Sky Cycling",
+      "category": "Sky Cycling",
+      "location": "Kanyimon, Kisumu",
+      "elevation": "1,490 m",
+      "difficulty": "Moderate",
+      "duration": "2–3 hrs",
+      "group_size": "Min 10",
+      "price": "KES 4,000",
+      "price_label": "per person",
+      "rating": "4.93",
+      "reviews": 87,
+      "tag": "Thrill",
+      "description": "Defy gravity on thrilling elevated sky cycles above the treetops. An unforgettable adrenaline-packed experience.",
+      "image": "images/sky-cycling.JPG",
+      "highlights": [
+        "Safety harness & gear provided",
+        "Stunning aerial views",
+        "Unique adventure activity"
+      ],
+      "show_on_home": true
+    },
+    {
+      "slug": "riat-hills",
+      "title": "Riat Hills",
+      "subtitle": "Camping Escape",
+      "category": "Camping",
+      "location": "Riat Hills, Kisumu",
+      "elevation": "1,610 m",
+      "difficulty": "Easy",
+      "duration": "Overnight",
+      "group_size": "Min 15",
+      "price": "KES 3,000",
+      "price_label": "per person",
+      "rating": "4.91",
+      "reviews": 76,
+      "tag": "Overnight",
+      "description": "Escape the city and camp under the stars at Riat Hills. Wake up to misty highland mornings and stunning views of Lake Victoria.",
+      "image": "images/camping.jpg",
+      "highlights": [
+        "Bonfire & stargazing night",
+        "Tents & sleeping gear included",
+        "Breakfast served in the morning"
+      ],
+      "show_on_home": true
+    },
+    {
+      "slug": "show-ground",
+      "title": "Show Ground",
+      "subtitle": "Team Building",
+      "category": "Team Building",
+      "location": "ASK Show Ground, Kisumu",
+      "elevation": "1,135 m",
+      "difficulty": "Easy",
+      "duration": "Full Day",
+      "group_size": "Min 20",
+      "price": "KES 2,000",
+      "price_label": "per person",
+      "rating": "4.89",
+      "reviews": 54,
+      "tag": "Groups",
+      "description": "Strengthen team bonds through fun, structured outdoor activities. Perfect for corporate teams, schools and community groups.",
+      "image": "images/team-building.jpg",
+      "highlights": [
+        "Custom team activities",
+        "Facilitator & MC included",
+        "Lunch & refreshments provided"
+      ],
+      "show_on_home": true
+    }
+  ],
+  "visited": [
+    {
+      "name": "zone01kisumu",
+      "x": 250.0,
+      "y": 510.0
+    },
+    {
+      "trail": "kajulu-hills",
+      "x": 413.4,
+      "y": 420.8
+    },
+    {
+      "trail": "lake-victoria",
+      "x": 493.0,
+      "y": 363.4
+    },
+    {
+      "name": "Airport",
+      "x": 666.1,
+      "y": 264.1
+    },
+    {
+      "trail": "kit-mikayi",
+      "x": 776.5,
+      "y": 330.6
+    },
+    {
+      "name": "Impala Park",
+      "x": 938.1,
+      "y": 290.6
+    },
+    {
+      "name": "Homabay",
+      "x": 1046.0,
+      "y": 287.0
+    }
+  ]
+}

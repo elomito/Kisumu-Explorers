@@ -1,0 +1,39 @@
+.card-preview { margin-top: 24px; width: 300px; color: #332d1b; }
+@media (min-width: 1280px) {
+  body.has-card-preview #content-main { padding-right: 330px; }
+  .card-preview { position: fixed; top: 90px; bottom: 90px; right: 24px; overflow-y: auto; margin: 0; z-index: 20; }
+}
+.card-preview__heading { font-weight: 700; margin-bottom: 8px; color: inherit; }
+.dark .card-preview, .dark .card-preview__heading { color: #f5f1e8; }
+.card-preview__note { font-size: 12px; margin-top: 8px; }
+.card-preview__card { position: relative; overflow: hidden; border-radius: 20px; background: #fff; color: #332d1b; box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+.card-preview__photo { background: linear-gradient(135deg, #d9e6df, #b7d1c2, #8cb5f5) center / cover; }
+.card-preview__photo[style] { background-size: cover; background-position: center; }
+.card-preview__button { display: inline-block; border-radius: 999px; background: #332d1b; color: #fff; padding: 8px 16px; font-size: 12px; font-weight: 600; }
+
+.card-preview__card--place[hidden] { display: none; }
+.card-preview__card--place { height: 400px; color: #fff; }
+.card-preview__card--place .card-preview__photo { position: absolute; inset: 0; }
+.card-preview__chip { position: absolute; top: 14px; right: 14px; border-radius: 999px; background: rgba(0,0,0,.5); padding: 4px 12px; font-size: 11px; }
+.card-preview__overlay { position: absolute; inset: auto 0 0 0; padding: 60px 18px 18px; background: linear-gradient(to top, rgba(0,0,0,.85), transparent); }
+.card-preview__overlay h3 { color: #fff; font-size: 24px; font-weight: 800; }
+.card-preview__overlay p { white-space: pre-line; font-size: 12px; margin: 6px 0 12px; max-height: 8em; overflow: hidden; }
+
+.card-preview__card--trail .card-preview__photo { position: relative; height: 200px; }
+.card-preview__card--trail .card-preview__photo h3 { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; color: #fff; font-size: 19px; font-weight: 800; background: linear-gradient(to top, rgba(0,0,0,.7), transparent); }
+.card-preview__highlights { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; min-height: 60px; }
+.card-preview__highlights span { font-size: 10px; border: 1px solid #e2d9cb; background: #f5f1e8; color: #635e4e; border-radius: 999px; padding: 2px 8px; }
+.card-preview__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #e2d9cb; margin: 0 14px; padding: 10px 0 14px; }
+.card-preview__price small, .card-preview__price strong { display: block; }
+.card-preview__price small { font-size: 10px; color: #9e9685; }
+.card-preview__price strong { font-size: 17px; font-weight: 900; }
+
+.route-picker { margin-top: 24px; max-width: 900px; }
+.route-preview { cursor: crosshair; display: block; width: 100%; background: #262216; border-radius: 12px; }
+.route-preview__line { fill: none; stroke: #22e3f0; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.route-preview__dot { fill: #fff; }
+.route-preview__name { fill: #fff; font-size: 30px; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 6; }
+.route-preview__dot.route-preview__mine { fill: #e75606; stroke: #fff; stroke-width: 4; }
+.route-preview__name.route-preview__mine { fill: #ffb380; font-weight: 800; font-size: 38px; }
+.route-picker__button { margin-top: 8px; border: 1px solid #d6ccb9; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+.route-picker__button[hidden] { display: none; }

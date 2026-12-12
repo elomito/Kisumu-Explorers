@@ -1,189 +1,39 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   Check,
   Shield,
   Search,
   X,
-  SlidersHorizontal,
 } from "lucide-react";
-import { Button } from "./ui/button";
+import { useApiList } from "../lib/useApi";
 
-/* Data */
-const trails = [
-  {
-    id: "kajulu-hills",
-    title: "Kajulu Hills",
-    subtitle: "Hiking Trail",
-    category: "hiking",
-    location: "Kajulu Hills, Kisumu",
-    elevation: "1,580 m",
-    difficulty: "Moderate",
-    duration: "4–5 hrs",
-    groupSize: "Min 10",
-    price: "KES 1,000",
-    priceLabel: "per person",
-    rating: "4.95",
-    reviews: 118,
-    image: "/images/kajulu hills.JPG",
-    description:
-      "Trek through the scenic Kajulu Hills overlooking Kisumu city and Lake Victoria. Enjoy breathtaking panoramic views and fresh highland air.",
-    highlights: [
-      "Panoramic views of Lake Victoria",
-      "Experienced local guide",
-      "Light refreshments included",
-    ],
-    tag: "Popular",
-  },
-  {
-    id: "kit-mikayi",
-    title: "Kit Mikayi",
-    subtitle: "Rock Adventure",
-    category: "hiking",
-    location: "Kisumu West",
-    elevation: "1,520 m",
-    difficulty: "Easy to Moderate",
-    duration: "3–4 hrs",
-    groupSize: "Min 14",
-    price: "KES 1,800",
-    priceLabel: "per person",
-    rating: "4.97",
-    reviews: 203,
-    image: "/images/place 1.png",
-    description:
-      "Visit the legendary Kit Mikayi – 'Stone of the First Wife' – a giant rock formation steeped in Luo culture and folklore.",
-    highlights: [
-      "Cultural & historical site",
-      "Local guide storytelling",
-      "Family friendly",
-    ],
-    tag: "Cultural",
-  },
-  {
-    id: "lake-victoria",
-    title: "Lake Victoria",
-    subtitle: "Boat Riding",
-    category: "boat-riding",
-    location: "Dunga Beach, Kisumu",
-    elevation: "1,135 m",
-    difficulty: "Easy",
-    duration: "2–3 hrs",
-    groupSize: "Min 15",
-    price: "KES 1,500",
-    priceLabel: "per person",
-    rating: "4.98",
-    reviews: 312,
-    image: "/images/lake victoria.jpg",
-    description:
-      "Cruise the calm waters of Africa's largest lake at sunset. Spot hippos, fish eagles and enjoy the golden horizon.",
-    highlights: [
-      "Sunset boat cruise",
-      "Life jackets provided",
-      "Wildlife & bird spotting",
-    ],
-    tag: "Best Seller",
-  },
-  {
-    id: "kanyimon",
-    title: "Kanyimon",
-    subtitle: "Sky Cycling",
-    category: "sky-cycling",
-    location: "Kanyimon, Kisumu",
-    elevation: "1,490 m",
-    difficulty: "Moderate",
-    duration: "2–3 hrs",
-    groupSize: "Min 10",
-    price: "KES 4,000",
-    priceLabel: "per person",
-    rating: "4.93",
-    reviews: 87,
-    image: "/images/sky-cycling.JPG",
-    description:
-      "Defy gravity on thrilling elevated sky cycles above the treetops. An unforgettable adrenaline-packed experience.",
-    highlights: [
-      "Safety harness & gear provided",
-      "Stunning aerial views",
-      "Unique adventure activity",
-    ],
-    tag: "Thrill",
-  },
-  {
-    id: "riat-hills",
-    title: "Riat Hills",
-    subtitle: "Camping Escape",
-    category: "camping",
-    location: "Riat Hills, Kisumu",
-    elevation: "1,610 m",
-    difficulty: "Easy",
-    duration: "Overnight",
-    groupSize: "Min 15",
-    price: "KES 3,000",
-    priceLabel: "per person",
-    rating: "4.91",
-    reviews: 76,
-    image: "/images/camping.jpg",
-    description:
-      "Escape the city and camp under the stars at Riat Hills. Wake up to misty highland mornings and stunning views of Lake Victoria.",
-    highlights: [
-      "Bonfire & stargazing night",
-      "Tents & sleeping gear included",
-      "Breakfast served in the morning",
-    ],
-    tag: "Overnight",
-  },
-  {
-    id: "show-ground",
-    title: "Show Ground",
-    subtitle: "Team Building",
-    category: "team-building",
-    location: "ASK Show Ground, Kisumu",
-    elevation: "1,135 m",
-    difficulty: "Easy",
-    duration: "Full Day",
-    groupSize: "Min 20",
-    price: "KES 2,000",
-    priceLabel: "per person",
-    rating: "4.89",
-    reviews: 54,
-    image: "/images/team-building.jpg",
-    description:
-      "Strengthen team bonds through fun, structured outdoor activities. Perfect for corporate teams, schools and community groups.",
-    highlights: [
-      "Custom team activities",
-      "Facilitator & MC included",
-      "Lunch & refreshments provided",
-    ],
-    tag: "Groups",
-  },
-];
-
-const CATEGORIES = [
-  { id: "all", label: "All" },
-  { id: "hiking", label: "Hiking" },
-  { id: "boat-riding", label: "Boat Riding" },
-  { id: "sky-cycling", label: "Sky Cycling" },
-  { id: "camping", label: "Camping" },
-  { id: "team-building", label: "Team Building" },
-];
+// "boat-riding" -> "Boat Riding"
+function categoryLabel(slug) {
+  return slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
 /* Card */
-function TrailCard({ trail, highlighted, onReserve }) {
+function TrailCard({ trail, onOpen }) {
   return (
     <article
-      id={`trail-${trail.id}`}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white transition-all duration-300 cursor-pointer
-        ${highlighted
-          ? "ring-2 ring-[#332d1b] shadow-xl"
-          : "shadow-sm hover:shadow-xl"
-        }`}
+      onClick={() => onOpen(trail.slug)}
+      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer"
     >
       {/* Image */}
       <div className="relative h-56 sm:h-64 overflow-hidden">
-        <img
-          src={trail.image}
-          alt={trail.title}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
+        {trail.image ? (
+          <img
+            src={trail.thumbnail ?? trail.image}
+            alt={trail.title}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-[#d9e6df] via-[#b7d1c2] to-[#8cb5f5]" />
+        )}
 
         {/* gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
@@ -198,10 +48,10 @@ function TrailCard({ trail, highlighted, onReserve }) {
         {/* hover CTA overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/30">
           <button
-            onClick={() => onReserve(trail)}
+            onClick={() => onOpen(trail.slug)}
             className="flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#332d1b] shadow-lg hover:bg-[#f5f1e8] transition-colors"
           >
-            Reserve <ArrowRight className="w-4 h-4" />
+            Book <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -230,10 +80,10 @@ function TrailCard({ trail, highlighted, onReserve }) {
             <p className="text-[10px] text-[#9e9685]">{trail.priceLabel}</p>
           </div>
           <button
-            onClick={() => onReserve(trail)}
+            onClick={() => onOpen(trail.slug)}
             className="rounded-full bg-[#332d1b] hover:bg-[#242013] text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
           >
-            Reserve <ArrowRight className="w-3.5 h-3.5" />
+            Book <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -242,24 +92,17 @@ function TrailCard({ trail, highlighted, onReserve }) {
 }
 
 /* Page */
-export default function DiscoverPage({ initialTrailId, onOpenContact }) {
+export default function DiscoverPage({ onOpenTrail }) {
+  const { data: trails, loading, error } = useApiList("/trails/");
+  const categories = [
+    { id: "all", label: "All" },
+    ...[...new Set(trails.map((trail) => trail.category))].map((id) => ({
+      id,
+      label: categoryLabel(id),
+    })),
+  ];
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [search, setSearch] = useState("");
-  const [bookedTrail, setBookedTrail] = useState(null);
-  const [highlightedId, setHighlightedId] = useState(null);
-  const bannerRef = useRef(null);
-
-  useEffect(() => {
-    if (initialTrailId) {
-      setHighlightedId(initialTrailId);
-      setSelectedCategory("all");
-      const timer = setTimeout(() => {
-        const el = document.getElementById(`trail-${initialTrailId}`);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 150);
-      return () => clearTimeout(timer);
-    }
-  }, [initialTrailId]);
 
   const filtered = trails.filter((t) => {
     const matchCat =
@@ -270,12 +113,6 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
       t.subtitle.toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
   });
-
-  const handleReserve = (trail) => {
-    setBookedTrail(trail.title);
-    setHighlightedId(null);
-    bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   return (
     <div
@@ -332,7 +169,7 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
 
           {/* category pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
@@ -352,51 +189,24 @@ export default function DiscoverPage({ initialTrailId, onOpenContact }) {
       {/* Main content */}
       <div className="mx-auto max-w-6xl px-5 sm:px-10 md:px-16 lg:px-24 py-10">
 
-        {/* Booking confirmation banner */}
-        <div ref={bannerRef} />
-        {bookedTrail && (
-          <div className="mb-8 p-6 flex flex-col sm:flex-row items-center gap-4 bg-[#eae3d5] border border-[#d6ccb9] rounded-2xl animate-in slide-in-from-top-4 duration-300">
-            <div className="w-12 h-12 shrink-0 rounded-full bg-[#332d1b]/10 text-[#332d1b] flex items-center justify-center">
-              <Check className="w-6 h-6 stroke-[2.5]" />
-            </div>
-            <div className="flex-1 text-center sm:text-left">
-              <h3 className="text-base font-bold text-[#332d1b]">Reservation Started!</h3>
-              <p className="text-sm text-[#635e4e]">
-                You selected <strong className="text-[#332d1b]">{bookedTrail}</strong>. Our team will reach out shortly with details.
-              </p>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              <button
-                onClick={() => setBookedTrail(null)}
-                className="rounded-full border border-[#332d1b] text-[#332d1b] px-4 py-2 text-xs font-semibold hover:bg-[#332d1b] hover:text-white transition-colors"
-              >
-                View More
-              </button>
-              <button
-                onClick={() => onOpenContact?.()}
-                className="rounded-full bg-[#332d1b] text-white px-4 py-2 text-xs font-semibold hover:bg-[#242013] transition-colors"
-              >
-                Contact Us
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Result count on mobile */}
         <p className="lg:hidden text-xs text-[#9e9685] mb-5">
           {filtered.length} adventure{filtered.length !== 1 ? "s" : ""} found
         </p>
 
         {/* Card grid */}
-        {filtered.length > 0 ? (
+        {loading ? (
+          <p className="py-20 text-center text-sm text-[#635e4e] animate-pulse">
+            Loading adventures...
+          </p>
+        ) : error ? (
+          <p className="py-20 text-center text-sm text-[#635e4e]">
+            We couldn't load the adventures. Please refresh the page.
+          </p>
+        ) : filtered.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((trail) => (
-              <TrailCard
-                key={trail.id}
-                trail={trail}
-                highlighted={highlightedId === trail.id}
-                onReserve={handleReserve}
-              />
+              <TrailCard key={trail.slug} trail={trail} onOpen={onOpenTrail} />
             ))}
           </div>
         ) : (
